@@ -30,6 +30,8 @@ public class PaintingNarration : MonoBehaviour
     public bool flatFraming = true;
     // Extra height the camera is lifted above the object for a non-flat (angled) shot.
     public float focusElevation = 0.35f;
+    // Optional story flag set the first time this is looked at (e.g. "sawSentencing").
+    public string setsFlag = "";
 
     private bool lookingAt;
     private float narrationTimer;
@@ -59,7 +61,7 @@ public class PaintingNarration : MonoBehaviour
         narrationTimer = 0f;
         voiceSource.Stop();
         GameState.IsUIOpen = false;
-        if (fpm != null) { fpm.canMove = true; fpm.canLook = true; }
+        PlayerControl.Unlock(this);
         if (CameraRig.Instance != null) CameraRig.Instance.ShowFirstPerson();
     }
 
@@ -114,6 +116,12 @@ public class PaintingNarration : MonoBehaviour
         if (lookingAt && !GameState.IsUIOpen && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             narrationTimer = displayDuration;
+            AudioManager.Play("paper_rustle", 0.2f, 1.3f);
+            // Every memory looked at closely is written into the journal, once.
+            if (StoryStateManager.Instance != null && !string.IsNullOrEmpty(narration))
+                StoryStateManager.Instance.AddJournal(GameState.IsDreaming ? "Memories" : "Thoughts",
+                    string.IsNullOrEmpty(displayName) ? name : displayName, narration, false);
+            if (!string.IsNullOrEmpty(setsFlag)) StoryStateManager.Set(setsFlag);
             if (voiceLine != null)
             {
                 voiceSource.clip = voiceLine;
@@ -154,7 +162,7 @@ public class PaintingNarration : MonoBehaviour
 
                 activeFocus = this;
                 GameState.IsUIOpen = true;
-                if (fpm != null) { fpm.canMove = false; fpm.canLook = false; }
+                PlayerControl.Lock(this);
                 CameraRig.Instance.ShowMemoryFocus();
             }
         }

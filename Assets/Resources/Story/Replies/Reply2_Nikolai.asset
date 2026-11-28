@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59d42c88b0996cf4eba53cf2c9e24ae8, type: 3}
+  m_Name: Reply2_Nikolai
+  m_EditorClassIdentifier: Assembly-CSharp::ReplyLetterData
+  id: Reply2_Nikolai
+  title: To Nikolai Fedorovich
+  typewriterPrompt: Click the typewriter to write to your brother
+  segments:
+  - 'Kolya,
+
+
+    I have been back in Petersburg for '
+  - ', and I have not had a word from you. Mother says you are busy. Yakov changes the subject whenever I ask. I am beginning to think the whole city has agreed on something nobody will tell me.
+
+
+    Do you remember '
+  - '? I have been thinking about it all week, and I don''t know why. Everything from before Siberia comes back to me in pieces now, and some of the pieces have edges.
+
+
+    Come and see me, '
+  - '. I am not as well as I pretend in my letters to Anna, and I would rather say so to your face.
+
+
+    Your brother,
+
+    Stasya'
+  blanks:
+  - options:
+    - six weeks
+    - longer than I can account for
+    - I don't know how long, exactly
+    optionFlags:
+    - 
+    - 
+    - 
+  - options:
+    - the summer Father had us photographed in those ridiculous sailor suits
+    - the night we hid the pamphlets under the floor of Mother's kitchen
+    - how you used to wait up for me when I came home from the meetings
+    optionFlags:
+    - 
+    - 
+    - 
+  - options:
+    - whenever you can. Yakov has the address
+    - please. I don't want to have to write this twice
+    - even if it is only for an hour
+    optionFlags:
+    - 
+    - 
+    - 
+  requiredFlags:
+  - reply1Sent
+  flagOnPosted: letterToNikolaiWritten
+  composureDelta: 2
+  thoughtAfterPosting: {fileID: 0}

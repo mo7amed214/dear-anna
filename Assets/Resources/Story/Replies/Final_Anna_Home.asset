@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59d42c88b0996cf4eba53cf2c9e24ae8, type: 3}
+  m_Name: Final_Anna_Home
+  m_EditorClassIdentifier: Assembly-CSharp::ReplyLetterData
+  id: Final_Anna_Home
+  title: To Anna
+  typewriterPrompt: Click the typewriter to write to Anna
+  segments:
+  - 'My Anna,
+
+
+    I remembered something tonight that I had made myself forget. Kolya is dead. He died in October, by his own hand, and I was the one who found him. I have been writing letters to him for six weeks, and '
+  - '.
+
+
+    I am telling you because you asked me never to lie to you, and because I think the forgetting was the sickness, and the remembering is the first thing I have done right since Siberia.
+
+
+    I am coming to Moscow. Yakov will put me on the train '
+  - '. Tell Katya the fox is bringing the moon himself this time. Tell Olya her papa does look a little like a bear.
+
+
+    Keep the flowers alive until I get there.
+
+
+    Your Stasya'
+  blanks:
+  - options:
+    - Yakov has been carrying them in his coat, too kind to tell me
+    - some part of me knew, and wrote them anyway
+    - I don't know how a man forgets his own brother. I only know that I did
+    optionFlags:
+    - 
+    - 
+    - 
+  - options:
+    - on Sunday, after he comes to see me
+    - on the first morning I can stand on the platform without shaking
+    - on Thursday. I have already bought the ticket, so I can't change my mind
+    optionFlags:
+    - 
+    - 
+    - 
+  requiredFlags:
+  - wokeAtDawn
+  - choseHome
+  flagOnPosted: finalLetterSent
+  composureDelta: 10
+  thoughtAfterPosting: {fileID: 0}

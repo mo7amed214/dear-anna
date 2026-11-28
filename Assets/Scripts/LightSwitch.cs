@@ -29,6 +29,7 @@ public class LightSwitch : MonoBehaviour
     void Toggle()
     {
         isOn = !isOn;
+        AudioManager.PlayAt("light_switch", transform.position, 0.8f);
         if (controlledLight != null) controlledLight.enabled = isOn;
         if (toggleLever != null)
         {

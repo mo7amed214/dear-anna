@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de0252ba48249d54a81c5bec5c647bdd, type: 3}
+  m_Name: C1_AfterAnna
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  lines:
+  - speaker: Stanislav
+    text: Katya still tells Olya stories about me.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: Olya doesn't know my face. Some mornings I'm not sure I do either.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: Answer her. Now, while the words are still in me.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  flagToSetWhenFinished: 
+  blocking: 0
+  journalCategory: Thoughts
+  journalTitle: Anna's first letter

@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55de9cb1dc1b7bd43aad6a930a02e92d, type: 3}
+  m_Name: Note_Nikolai
+  m_EditorClassIdentifier: Assembly-CSharp::LetterData
+  id: Note_Nikolai
+  title: Kolya
+  body: 'Stasya,
+
+
+    If you are reading this, you came home, and I''m sorry it was me you came home to.
+
+
+    They took me in the spring, after you. They wanted the names from the printing house. I lasted nine days without sleep. On the tenth day I gave them yours. It changed nothing, they already had you, but it was the only name I could say and still look at myself. I told myself that made it nothing. I have told myself that every night since.
+
+
+    Then they let me go. That is the part I can''t live with. They let me come home, and they sent you to Siberia, and every man on our street knows which of us talked.
+
+
+    Mama will say it was an accident with Father''s revolver. Let her.
+
+
+    Don''t stay in one room, Stasya. That''s what they want. That''s what they did to me.
+
+
+    Tell Katya her uncle Kolya was a sailor.
+
+
+    Your brother,
+
+    Nikolai'
+  handwrittenScan: {fileID: 0}
+  parchment: {fileID: 2800000, guid: 40f38cb7742b71949b931664ab3fc669, type: 3}
+  handwrittenFont: 1
+  voiceParts: []
+  flagOnRead: nikolaiNoteRead
+  itemId: nikolai_note
+  composureDelta: -20
+  thoughtAfterReading: {fileID: 0}
+  journal:
+  - category: People
+    title: Nikolai Fedorovich
+    body: Kolya. My brother. They kept him awake for nine days until he gave them my name, and then they let him go home, which was worse. He died in October, by Father's revolver, and I was the one who found him. I forgot him so that I could go on living. I will not forget him again.

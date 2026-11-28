@@ -48,9 +48,15 @@ public static class LetterReaderUI
 
     // Draws the paper + translation panel. Call every frame while the letter is open,
     // from the owner's own OnGUI so draw order against any extra overlay stays in its hands.
-    public static void Draw(ReaderState state, string title, string body, Texture2D paperImage, Texture2D parchmentBackground)
+    public static void Draw(ReaderState state, string title, string body, Texture2D paperImage, Texture2D parchmentBackground, bool handwritten = true)
     {
         EnsureBody(state, body);
+
+        // Space / click finishes the reveal at once -- long letters shouldn't hold a reader hostage.
+        if (state.revealedChars < body.Length && Event.current != null && Event.current.type == EventType.MouseDown && Event.current.button == 0)
+            SkipToEnd(state);
+        if (state.revealedChars < body.Length && UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.spaceKey.wasPressedThisFrame)
+            SkipToEnd(state);
 
         if (state.revealedChars < body.Length)
         {
@@ -59,8 +65,12 @@ public static class LetterReaderUI
             state.revealedChars = Mathf.Min(shouldHave, body.Length);
         }
 
+        // Dim the room behind the page so the letter has the screen to itself.
+        UIStyle.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.55f));
+
         // Paper on the left, translation on the right, with a real gap between them
-        // so the two pieces of UI never overlap no matter the screen size.
+        // so the two pieces of UI never overlap no matter the screen size. Letters without
+        // a handwritten scan (official papers) get a single centred page instead.
         float margin = Screen.width * 0.06f;
         float gap = Screen.width * 0.03f;
         float halfWidth = (Screen.width - margin * 2f - gap) * 0.5f;
@@ -68,7 +78,9 @@ public static class LetterReaderUI
         float top = (Screen.height - panelHeight) * 0.5f;
 
         Rect paperRect = new Rect(margin, top, halfWidth, panelHeight);
-        Rect transRect = new Rect(margin + halfWidth + gap, top, halfWidth, panelHeight);
+        Rect transRect = paperImage != null
+            ? new Rect(margin + halfWidth + gap, top, halfWidth, panelHeight)
+            : new Rect((Screen.width - halfWidth) * 0.5f, top, halfWidth, panelHeight);
 
         if (paperImage != null)
         {
@@ -92,17 +104,22 @@ public static class LetterReaderUI
         {
             GUI.DrawTexture(transRect, parchmentBackground, ScaleMode.StretchToFill);
         }
+        else
+        {
+            UIStyle.PaperPanel(transRect, true);
+        }
 
-        GUIStyle titleStyle = PaperUtil.InLetterFont(PaperUtil.GreetingStyle(22));
+        System.Func<GUIStyle, GUIStyle> hand = s => handwritten ? PaperUtil.InLetterFont(s) : s;
+        GUIStyle titleStyle = hand(PaperUtil.GreetingStyle(22));
         GUI.Label(new Rect(transRect.x + 28, transRect.y + 20, transRect.width - 56, 32), title, titleStyle);
 
         // The not-yet-written remainder is still laid out, just fully transparent, so word
         // wrapping is fixed from the start and a half-typed word never jumps to the next line.
         string shown = body.Substring(0, state.revealedChars)
             + "<color=#00000000>" + body.Substring(state.revealedChars) + "</color>";
-        GUIStyle bodyStyle = PaperUtil.InLetterFont(PaperUtil.InkStyle(18));
+        GUIStyle bodyStyle = hand(PaperUtil.InkStyle(18));
         bodyStyle.richText = true;
-        Rect viewRect = new Rect(transRect.x + 28, transRect.y + 60, transRect.width - 56, transRect.height - 130);
+        Rect viewRect = new Rect(transRect.x + 28, transRect.y + 60, transRect.width - 50, transRect.height - 90);
         float textHeight = bodyStyle.CalcHeight(new GUIContent(body), viewRect.width - 20);
         Rect contentRect = new Rect(0, 0, viewRect.width - 20, Mathf.Max(viewRect.height, textHeight + 20));
 
@@ -111,6 +128,8 @@ public static class LetterReaderUI
         GUI.EndScrollView();
 
         string hint = IsFullyRevealed(state) ? "Press Esc to fold the letter away" : "Press Esc to close";
-        GUI.Label(new Rect(transRect.x + 28, transRect.y + transRect.height - 34, transRect.width - 56, 24), hint, PaperUtil.InLetterFont(PaperUtil.HintStyle(14)));
+        // The hint sits under the page, on the dark, rather than on the parchment's stained edge.
+        var hintStyle = UIStyle.Text(15, new Color(UIStyle.Bone.r, UIStyle.Bone.g, UIStyle.Bone.b, 0.7f), TextAnchor.UpperCenter);
+        GUI.Label(new Rect(transRect.x, transRect.yMax + 10, transRect.width, 24), hint, hintStyle);
     }
 }

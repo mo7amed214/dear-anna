@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59d42c88b0996cf4eba53cf2c9e24ae8, type: 3}
+  m_Name: Reply1_Anna
+  m_EditorClassIdentifier: Assembly-CSharp::ReplyLetterData
+  id: Reply1_Anna
+  title: To Anna, Katya and Olya
+  typewriterPrompt: Click the typewriter to answer Anna and the girls
+  segments:
+  - 'My dearest Anna,
+
+
+    Yakov slid your letter under the door in the night, and I found it the moment I opened my eyes. I have read it three times. You are right that I was never good at lying to you, so I will not start on paper.
+
+
+    The truth is that I am '
+  - '. The doctors have a word for it, neurasthenia, which as far as I can tell means a man''s nerves have been asked to carry more than nerves can carry. The room is small. Some nights it feels smaller than the barracks.
+
+
+    You asked whether I can fight much longer. I have thought about nothing else since I read it, and here is my answer: '
+  - '
+
+
+    Tell Katya that of course I remember her stories, and that this one is for her. Once upon a time there was '
+  - '. Ask her to tell Olya the rest, because she tells it better than I do.
+
+
+    And tell Olya, when she asks what her papa looks like now, that he looks '
+  - '.
+
+
+    Keep the flowers watered. I know what you believe about them, and tonight I would like to believe it too.
+
+
+    Yours, whatever is left of me,
+
+    Stanislav'
+  blanks:
+  - options:
+    - not well
+    - alive, and some days that is all I am
+    - better than your father was, and worse than I was
+    optionFlags:
+    - 
+    - 
+    - 
+  - options:
+    - I cannot stop now. They took three years from us, and I will not hand them the rest of our lives as well.
+    - No. I am tired, Anna. I want to come home to you and the girls, and let someone younger break himself on the Tsar.
+    optionFlags:
+    - choseFight
+    - choseHome
+  - options:
+    - a fox who carried the moon home in his mouth, so the hens would not be afraid of the dark
+    - a bear in Siberia who learned to read by the light of the snow, and wrote to his cubs every night
+    - a little bird who waited at the window all winter, because spring had promised to come back
+    optionFlags:
+    - 
+    - 
+    - 
+  - options:
+    - older, and thinner, and very much like a man who misses her
+    - like the photograph on your dresser, only greyer
+    - like someone she will know the moment she sees him
+    optionFlags:
+    - 
+    - 
+    - 
+  requiredFlags:
+  - annaLetter1Read
+  flagOnPosted: reply1Sent
+  composureDelta: 6
+  thoughtAfterPosting: {fileID: 11400000, guid: 02120e95fe3923244a287c5f34fb3b5f, type: 2}

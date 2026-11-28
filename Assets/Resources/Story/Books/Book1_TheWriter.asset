@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e748ff7571cf1ff4d8ca6fb18a247aca, type: 3}
+  m_Name: Book1_TheWriter
+  m_EditorClassIdentifier: Assembly-CSharp::BookNoteData
+  id: Book1_TheWriter
+  title: I. The Writer
+  requiredFlags:
+  - letterToNikolaiWritten
+  opening: I will write it down from the beginning, before I lose the beginning too.
+  lines:
+  - options:
+    - In 1905 I was a writer, and I wrote for anyone who wanted the Tsar gone.
+    - Before Siberia, I believed words could be thrown like stones.
+  - options:
+    - Bloody Sunday decided it for me. They fired on hungry people walking to their Tsar with icons in their hands.
+    - When the Tsar signed the Manifesto I wrote that it was a lie. A man forced to sign something won't take long to break it.
+  - options:
+    - They arrested me after the Manifesto and sentenced me to be shot.
+    - When they came for me, Anna was holding Olya, and Katya was asleep.
+  - options:
+    - 'At the last moment the sentence was commuted: three years of hard labour instead of a wall and a rifle.'
+    - The Tsar gave me back my life the way you throw a dog a bone, to remind it who holds the food.
+  closing: I came back with my life. I am still deciding what else I came back with.
+  flagOnWritten: book1Written
+  spineColor: 0
+  composureDelta: 6

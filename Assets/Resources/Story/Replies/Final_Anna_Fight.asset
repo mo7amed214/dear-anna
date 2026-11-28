@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59d42c88b0996cf4eba53cf2c9e24ae8, type: 3}
+  m_Name: Final_Anna_Fight
+  m_EditorClassIdentifier: Assembly-CSharp::ReplyLetterData
+  id: Final_Anna_Fight
+  title: To Anna
+  typewriterPrompt: Click the typewriter to write to Anna
+  segments:
+  - 'My Anna,
+
+
+    I remembered something tonight that I had made myself forget. Kolya is dead. He died in October, by his own hand, and I was the one who found him. '
+  - '.
+
+
+    You asked whether I could fight much longer. I told you I could not stop, and I meant it. Now I mean it more. But I understand what you wrote about four walls. '
+  - '.
+
+
+    Tell Katya her uncle Kolya was a sailor. Tell Olya her papa will write again tomorrow.
+
+
+    Keep the flowers alive.
+
+
+    Your Stasya'
+  blanks:
+  - options:
+    - They kept him awake for nine days, until he gave them my name
+    - They broke him, and then they let him go home, which was worse
+    - He wrote that they want us in one room, alone. He was right
+    optionFlags:
+    - 
+    - 
+    - 
+  - options:
+    - I will fight from Moscow, beside you, not from this room
+    - I will finish the book, Kolya's and mine, and Yakov will carry it out of Petersburg a page at a time
+    - I won't stay in one room. That much I can promise you
+    optionFlags:
+    - 
+    - 
+    - 
+  requiredFlags:
+  - wokeAtDawn
+  - choseFight
+  flagOnPosted: finalLetterSent
+  composureDelta: 10
+  thoughtAfterPosting: {fileID: 0}
