@@ -3,8 +3,7 @@ using UnityEngine;
 
 // CHAPTER THREE -- "Nikolai"
 //
-//   The last dream. The hall again, darker, the red word dried on its walls. This time the
-//   safe opens. Inside: a revolver and a folded note. When he touches the note the palace
+//   The last dream. The hall again, darker. This time the safe opens. Inside: a revolver and a folded note. When he touches the note the palace
 //   is gone and he is standing in his brother's room -- the room he found in October and has
 //   refused to remember since. Nikolai lies on the floor. Everything is grey but the blood.
 //   The note is beside him. He reads it.
@@ -141,6 +140,11 @@ public class Chapter3Director : ChapterDirector
                 yield return null;
             }
         }
+        // The safe's collider is one solid box around the whole safe, note and all. Once it is
+        // open, it should still stop him walking through it but no longer stop his eye: on
+        // Ignore Raycast the gaze passes it and finds the note inside.
+        if (safeTrigger != null)
+            foreach (var c in safeTrigger.GetComponentsInChildren<Collider>()) c.gameObject.layer = 2;
         Story.SetFlag("safeOpened");
         PlayerControl.Unlock(this);
         yield return Thought(safeOpenThought);

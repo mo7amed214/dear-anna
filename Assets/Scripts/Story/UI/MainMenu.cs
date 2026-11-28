@@ -1,9 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The title screen. Stanislav and Anna's wedding portrait, grey except for the rose in her
-// hands -- the same single kept colour as the flowers in his room -- drifting slowly in
-// the dark, with Chopin under it.
+// The title screen. A red poppy growing out of a grey Petersburg street at night -- the
+// same single kept colour as the flowers in his room -- drifting slowly in the dark, with
+// Chopin under it.
 //
 //   Begin     -- a new story from Chapter One
 //   Continue  -- the latest chapter reached, with the choices made in it
@@ -47,18 +47,26 @@ public class MainMenu : MonoBehaviour
         float u = UIStyle.U;
         UIStyle.Fill(new Rect(0, 0, Screen.width, Screen.height), UIStyle.Night);
 
-        // The portrait, on the right, breathing very slowly in and out of the dark.
+        // The poppy in the grey street, on the right, the full height of the screen, breathing
+        // very slowly in and out of the dark. Drawn untinted so its red stays the one pure
+        // colour, like the flowers and the blood in the game; the vignette melts its edges
+        // into the black of the menu.
         if (portrait != null)
         {
-            float h = Screen.height * 0.9f;
+            float h = Screen.height * 1.02f;
             float w = h * portrait.width / portrait.height;
             float zoom = 1f + 0.03f * Mathf.Sin(t * 0.12f);
-            Rect r = new Rect(Screen.width * 0.66f - w * zoom / 2f, (Screen.height - h * zoom) / 2f, w * zoom, h * zoom);
+            Rect r = new Rect(Screen.width * 0.68f - w * zoom / 2f, (Screen.height - h * zoom) / 2f, w * zoom, h * zoom);
             Color prev = GUI.color;
-            GUI.color = new Color(0.78f, 0.78f, 0.78f, 0.85f * fadeIn);
+            GUI.color = new Color(1f, 1f, 1f, 0.95f * fadeIn);
             GUI.DrawTexture(r, portrait, ScaleMode.ScaleToFit);
             GUI.color = new Color(UIStyle.Night.r, UIStyle.Night.g, UIStyle.Night.b, 1f);
             GUI.DrawTexture(new Rect(r.x - r.width * 0.25f, r.y - r.height * 0.25f, r.width * 1.5f, r.height * 1.5f), UIStyle.Vignette);
+            // No hard edge anywhere: every side of the picture dissolves into the night.
+            GUI.DrawTexture(new Rect(r.x - 2, r.y, r.width * 0.38f, r.height), EdgeFade(0));
+            GUI.DrawTexture(new Rect(r.xMax - r.width * 0.22f, r.y, r.width * 0.22f + 2, r.height), EdgeFade(1));
+            GUI.DrawTexture(new Rect(r.x, r.y - 2, r.width, r.height * 0.14f), EdgeFade(2));
+            GUI.DrawTexture(new Rect(r.x, r.yMax - r.height * 0.12f, r.width, r.height * 0.12f + 2), EdgeFade(3));
             GUI.color = prev;
         }
 
@@ -105,6 +113,26 @@ public class MainMenu : MonoBehaviour
         var foot = UIStyle.Text(Mathf.RoundToInt(13 * u), new Color(bone.r, bone.g, bone.b, 0.35f), TextAnchor.LowerLeft);
         GUI.Label(new Rect(x, Screen.height - 60 * u, 900 * u, 24 * u), "Headphones recommended.   WASD walk   Mouse look   E / click interact", foot);
         GUI.color = Color.white;
+    }
+
+    // Soft ramps (opaque at one edge, clear at the other), tinted by GUI.color.
+    // side: 0 = opaque on the left, 1 = right, 2 = top, 3 = bottom.
+    private static readonly Texture2D[] fades = new Texture2D[4];
+    static Texture2D EdgeFade(int side)
+    {
+        if (fades[side] != null) return fades[side];
+        bool horizontal = side < 2;
+        var tex = new Texture2D(horizontal ? 64 : 1, horizontal ? 1 : 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+        for (int i = 0; i < 64; i++)
+        {
+            float k = i / 63f;
+            // GUI textures run bottom-up, so "top" is the high end of the ramp.
+            float a = side == 0 ? 1f - k : side == 1 ? k : side == 2 ? k : 1f - k;
+            a = a * a * (3f - 2f * a);
+            if (horizontal) tex.SetPixel(i, 0, new Color(1, 1, 1, a)); else tex.SetPixel(0, i, new Color(1, 1, 1, a));
+        }
+        tex.Apply();
+        return fades[side] = tex;
     }
 
     // Left-aligned word buttons, matching the pause menu's on-hover rule.

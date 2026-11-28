@@ -128,6 +128,23 @@ public static class PaperUtil
         return LockedColor(s, new Color(0.35f, 0.28f, 0.2f));
     }
 
+    // The one prompt line at the bottom of the screen. Every interactable used to draw its
+    // own "Press E..." there, so two at once (a note that is also a story trigger, a stain
+    // under a prop) printed on top of each other. Now the first one to ask in a frame gets
+    // the line and the rest stay silent.
+    static int promptFrame = -1;
+    public static int LastPromptFrame { get; private set; } = -10;
+
+    public static void Prompt(string text, float width = 520f, float fromBottom = 45f, int fontSize = 16)
+    {
+        if (string.IsNullOrEmpty(text) || Event.current == null || Event.current.type != EventType.Repaint) return;
+        if (promptFrame == Time.frameCount) return;
+        promptFrame = Time.frameCount;
+        LastPromptFrame = Time.frameCount;
+        width = Mathf.Max(width, 520f);
+        GUI.Label(new Rect(Screen.width / 2f - width / 2f, Screen.height - fromBottom, width, 30), text, PromptStyle(fontSize));
+    }
+
     public static GUIStyle PromptStyle(int fontSize = 16)
     {
         GUIStyle s = new GUIStyle(GUI.skin.label) { font = BoldFont, fontSize = fontSize, alignment = TextAnchor.MiddleCenter };

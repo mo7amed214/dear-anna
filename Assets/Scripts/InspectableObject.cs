@@ -308,7 +308,7 @@ public class InspectableObject : MonoBehaviour
         if (!isHeld && lookingAt && !GameState.IsUIOpen)
         {
             string prompt = string.IsNullOrEmpty(displayName) ? "Click to inspect" : "Click to inspect -- " + displayName;
-            GUI.Label(new Rect(Screen.width / 2 - 150, Screen.height - 45, 300, 30), prompt, PaperUtil.PromptStyle());
+            PaperUtil.Prompt(prompt, 300f, 45f);
         }
 
         if (isHeld)

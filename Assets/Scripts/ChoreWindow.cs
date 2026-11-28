@@ -143,21 +143,18 @@ public class ChoreWindow : MonoBehaviour
         {
             if (completeMessageTimer > 0f)
             {
-                GUI.Label(new Rect(Screen.width / 2 - 220, Screen.height - 45, 440, 30),
-                    "There. Petersburg, such as it is, through clean glass.", PaperUtil.PromptStyle());
+                PaperUtil.Prompt("There. Petersburg, such as it is, through clean glass.", 440f, 45f);
             }
             return;
         }
 
         if (started && startMessageTimer > 0f)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 220, Screen.height - 45, 440, 30),
-                "The glass has gone grey with soot and cold.", PaperUtil.PromptStyle());
+            PaperUtil.Prompt("The glass has gone grey with soot and cold.", 440f, 45f);
         }
         else if (lookingAtWindow && !started && GameState.AnnaLetterRead)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 220, Screen.height - 45, 440, 30),
-                "Hold click and look around to wipe the glass clean", PaperUtil.PromptStyle());
+            PaperUtil.Prompt("Hold click and look around to wipe the glass clean", 440f, 45f);
         }
     }
 }

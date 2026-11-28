@@ -32,7 +32,7 @@ public class SleepInteract : MonoBehaviour
     {
         if (lookingAtBed && !GameState.IsUIOpen && !GameState.IsDreaming)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 100, Screen.height - 45, 200, 30), "Press E to sleep", PaperUtil.PromptStyle());
+            PaperUtil.Prompt("Press E to sleep", 200f, 45f);
         }
     }
 }

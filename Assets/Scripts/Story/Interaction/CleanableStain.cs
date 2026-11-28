@@ -83,7 +83,7 @@ public class CleanableStain : MonoBehaviour
     void OnGUI()
     {
         if (!looking || IsClean) return;
-        GUI.Label(new Rect(Screen.width / 2 - 200, Screen.height - 45, 400, 30), prompt, PaperUtil.PromptStyle());
+        PaperUtil.Prompt(prompt, 400f, 45f);
         if (held > 0f)
         {
             float w = 160f;

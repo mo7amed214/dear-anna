@@ -78,6 +78,13 @@ public static class ChapterSceneBuilder
         var bedHead = Child(rig.transform, "BedHead", new Vector3(-2.5f, 1f, -2.25f), Vector3.zero).transform;
         var stand = Child(rig.transform, "StandPoint", new Vector3(-1.25f, 1f, -1.55f), Vector3.zero).transform;
         var door = Find("AnimatedDoor").GetComponent<DreamDoor>();
+        // The door frame's mesh collider has a sill and a lintel (1.90 m) lower than the
+        // player's capsule plus its skin (1.91 m). Coming back from the palace he jammed
+        // under it 30 cm short of the doorway, so the door never slammed and he never woke.
+        // The walls either side already close off the opening; the frame is only to look at.
+        var frameT = door.transform.Find("Door Frame");
+        var frameCol = frameT != null ? frameT.GetComponent<MeshCollider>() : null;
+        if (frameCol != null) Object.DestroyImmediate(frameCol);
         var chandelier = Find("Chandelier");
         var sway = Add<ChandelierSway>(chandelier);
         var flicker = Add<ChandelierFlicker>(chandelier);
@@ -135,7 +142,7 @@ public static class ChapterSceneBuilder
             d.chandelierFlicker = flicker; d.chandelierSway = sway;
             d.openingThought = Dlg("C2_Opening"); d.afterWakingThought = Dlg("C2_AfterWaking"); d.afterYakovThought = Dlg("C2_AfterYakov");
             d.escape = BuildEscape(rig.transform, door, chandLight);
-            d.safeTrigger = SafeTrigger("Press E to try your father's safe", new[] { "enteredPalace" }, new[] { "wakeUpSeen" });
+            d.safeTrigger = SafeTrigger("Press E to try your father's safe", new[] { "dream2Begun" }, new[] { "wakeUpSeen" });
             director = d;
 
             // Stepping through the door, and approaching the safe.
@@ -227,7 +234,8 @@ public static class ChapterSceneBuilder
         e.extraLights = chandLight != null ? new[] { chandLight } : new Light[0];
         e.door = door; e.doorPoint = door.transform; e.intoBedroom = Vector3.forward;
         e.safe = Find("RetrofittedSafe (was tv)").transform;
-        e.wakeUpMaterial = A<Material>("Assets/Materials/WakeUp_Decal.mat");
+        e.wakeUpMaterials = new[] { 0, 1, 2 }.Select(i => A<Material>("Assets/Materials/WakeUp_Decal_" + i + ".mat")).ToArray();
+        e.decalAspect = 2.046f;
         e.wakeUpVoice = Dlg("C2_WakeUpVoice");
         return e;
     }
@@ -299,7 +307,6 @@ public static class ChapterSceneBuilder
 
         Narrate("FlowersInVase", "Anna's flowers", "Anna's flowers. The only thing in this room that still has its colour. She says whoever keeps a flower alive has God on their side. I water them every morning, just in case.");
         Narrate("PinkFlowersPot", "The flowers, again", "The same pot of flowers, again. Anna says whoever takes care of a flower has God on their side. I have counted them. There are always ten.");
-        Narrate("Portrait_StanislavAndAnna", "Our wedding portrait", "Our wedding portrait. Anna holding the rose, and me trying very hard to look like a man who would never be arrested.");
 
         Keep("PocketWatch", "pocket_watch", "Father's pocket watch", "Father's pocket watch. It stopped somewhere in Siberia, and I have never had it mended.");
         Keep("WeddingRing", "wedding_ring", "Anna's ring", "Anna's ring. She took it off the day they shot her father; she said joy and grief shouldn't share a hand. She gave it to me when they sentenced me.");
@@ -318,9 +325,11 @@ public static class ChapterSceneBuilder
         var bulb = Find("ChandelierLight");
         if (bulb != null) { var l = bulb.GetComponent<Light>(); l.intensity = 4.2f; l.color = new Color(1f, 0.86f, 0.68f); }
 
-        // The portrait answers only when you stand in front of it, not from across the room.
+        // The wedding portrait in the bedroom is only to be looked at: no narration (the
+        // user's choice). Whatever the source scene carries is switched off in every chapter.
         var portrait = Find("Portrait_StanislavAndAnna");
-        if (portrait != null) portrait.GetComponent<PaintingNarration>().interactDistance = 3.2f;
+        var portraitNarration = portrait != null ? portrait.GetComponent<PaintingNarration>() : null;
+        if (portraitNarration != null) portraitNarration.enabled = false;
 
         // The lamp pressed against the east wall burned that corner white.
         var hot = Find("Point Light (11)");
@@ -396,8 +405,8 @@ public static class ChapterSceneBuilder
         d.safeContents = contents;
 
         // The revolver lies in the safe beside the note.
-        var inSafe = PlaceModel(contents.transform, PH + "service_pistol/service_pistol_1k.fbx", "Revolver", top + new Vector3(0f, 0.02f, -0.08f), new Vector3(0f, 80f, 90f), 1f, true);
-        DropOnto(inSafe, top.y - 0.01f);
+        // Lying on its side beside the note, barrel across the safe so its profile faces him.
+        Pistol(contents.transform, top + new Vector3(-0.02f, 0f, -0.11f), top.y - 0.01f, 96f);
 
         var room = BuildNikolaisRoom(parent);
         d.nikolaiRoomSpawn = room.transform.Find("Spawn");
@@ -481,12 +490,12 @@ public static class ChapterSceneBuilder
         var lampLight = new GameObject("LampLight").AddComponent<Light>();
         lampLight.transform.SetParent(root.transform, false);
         lampLight.transform.position = Bounds(lamp).center + Vector3.up * 0.12f;
-        lampLight.type = LightType.Point; lampLight.range = 5.5f; lampLight.intensity = 2.2f;
+        lampLight.type = LightType.Point; lampLight.range = 6f; lampLight.intensity = 2.8f;   // enough to read the blood by
         lampLight.color = new Color(0.98f, 0.95f, 0.9f); lampLight.shadows = LightShadows.Soft;   // near-white: the ColorKeep layer would show any tint
         var fill = new GameObject("NightFill").AddComponent<Light>();
         fill.transform.SetParent(root.transform, false);
         fill.transform.position = O + new Vector3(-1.5f, 2.4f, -1.8f);
-        fill.type = LightType.Point; fill.range = 5f; fill.intensity = 0.45f; fill.color = new Color(0.9f, 0.9f, 0.92f);
+        fill.type = LightType.Point; fill.range = 5.5f; fill.intensity = 0.6f; fill.color = new Color(0.9f, 0.9f, 0.92f);
 
         // Kolya. He sat on the edge of the bed. The spray is on the wall above it, and he
         // lies on the floor beside it in his own blood, which has run across the boards
@@ -516,14 +525,17 @@ public static class ChapterSceneBuilder
 
         var floorThought = Dlg("C3_CleanFloor"); var wallThought = Dlg("C3_CleanWall"); var bedThought = Dlg("C3_CleanBed"); var dropThought = Dlg("C3_CleanDrops");
         Stain(BloodDecal(root.transform, "BloodPool", "Assets/Textures/Nikolai/BloodPool.png", headAt + new Vector3(0.85f, 0.004f, -0.3f), Quaternion.Euler(90f, 120f, 0f), new Vector2(2.8f, 1.4f)), "Hold E to scrub the floor", 4, floorThought);
+        // The pool also spreads from his head toward the door -- the side he is seen from --
+        // so it is not hidden under him. A little higher than the main pool, so the two
+        // overlapping decals never flicker against each other.
+        Stain(BloodDecal(root.transform, "BloodSpread", "Assets/Textures/Nikolai/BloodPool.png", headAt + new Vector3(0.1f, 0.005f, -0.5f), Quaternion.Euler(90f, 90f, 0f), new Vector2(1.8f, 0.9f)), "Hold E to scrub the floor", 3, null);
         Stain(BloodDecal(root.transform, "BloodUnderBed", "Assets/Textures/Nikolai/BloodPool.png", new Vector3(bedB.max.x - 0.1f, FloorTop + 0.005f, bedB.center.z + 0.5f), Quaternion.Euler(90f, 200f, 0f), new Vector2(1.2f, 0.6f)), "Hold E to scrub under the bed", 2, bedThought);
         Stain(BloodDecal(root.transform, "BloodDrops", "Assets/Textures/Nikolai/BloodDrops.png", headAt + new Vector3(0.95f, 0.006f, 0.6f), Quaternion.Euler(90f, 30f, 0f), new Vector2(1.3f, 1.3f)), "Hold E to scrub the floor", 2, null);
         Stain(BloodDecal(root.transform, "BloodDrops2", "Assets/Textures/Nikolai/BloodDrops.png", headAt + new Vector3(1.7f, 0.006f, -1.0f), Quaternion.Euler(90f, 160f, 0f), new Vector2(1.0f, 1.0f)), "Hold E to scrub the floor", 2, dropThought);
         Stain(BloodDecal(root.transform, "BloodOnWall", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.006f, FloorTop + 1.3f, bedB.center.z - 0.1f), Quaternion.Euler(0f, -90f, 0f), new Vector2(1.7f, 1.7f)), "Hold E to scrub the wallpaper", 3, wallThought);
-        Stain(BloodDecal(root.transform, "BloodOnWall2", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.007f, FloorTop + 0.95f, bedB.center.z + 0.6f), Quaternion.Euler(0f, -90f, 25f), new Vector2(0.9f, 0.9f)), "Hold E to scrub the wallpaper", 2, null);
+        Stain(BloodDecal(root.transform, "BloodOnWall2", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.007f, FloorTop + 0.95f, bedB.center.z + 0.6f), Quaternion.Euler(0f, -90f, 0f), new Vector2(0.9f, 0.9f)), "Hold E to scrub the wallpaper", 2, null);
 
-        var floorPistol = PlaceModel(root.transform, PH + "service_pistol/service_pistol_1k.fbx", "Revolver", headAt + new Vector3(0.75f, 0.05f, 0.5f), new Vector3(0f, 140f, 90f), 1f, true);
-        DropOnto(floorPistol, FloorTop);
+        Pistol(root.transform, headAt + new Vector3(0.75f, 0f, 0.5f), FloorTop, 140f);
         var bodyAt = headAt + new Vector3(0.9f, 0f, 0f);
 
         var note = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -585,6 +597,32 @@ public static class ChapterSceneBuilder
         float wallAlong = Vector3.Dot(wallPoint, wallDir) - 0.06f;
         shift += wallDir * (wallAlong - extent - centerAlong);
         go.transform.position += shift;
+    }
+
+    // Poly Haven's service pistol is a parts sheet: two complete pistols (_a, _b), two
+    // magazines and a loose round, laid out side by side and standing on end. Keep the one
+    // assembled pistol (_a), lay it flat on its side (whichever quarter-turn leaves it
+    // lowest, barrel along x), then turn it to `yaw` and set it down at `centre`.
+    static GameObject Pistol(Transform parent, Vector3 centre, float surfaceY, float yaw)
+    {
+        var go = PlaceModel(parent, PH + "service_pistol/service_pistol_1k.fbx", "Revolver", centre, Vector3.zero, 1f, true);
+        foreach (var t in go.GetComponentsInChildren<Transform>(true))
+            if (t != go.transform && !t.name.EndsWith("_a")) t.gameObject.SetActive(false);
+        Quaternion src = go.transform.rotation, best = src;
+        float bestScore = float.MaxValue;
+        for (int x = 0; x < 4; x++)
+            for (int z = 0; z < 4; z++)
+            {
+                go.transform.rotation = Quaternion.Euler(x * 90f, 0f, z * 90f) * src;
+                var b = Bounds(go);
+                float score = Mathf.Round(b.size.y * 1000f) + (b.size.x >= b.size.z ? 0f : 0.5f);
+                if (score < bestScore) { bestScore = score; best = go.transform.rotation; }
+            }
+        go.transform.rotation = Quaternion.Euler(0f, yaw, 0f) * best;
+        var c = Bounds(go).center;
+        go.transform.position += new Vector3(centre.x - c.x, 0f, centre.z - c.z);
+        DropOnto(go, surfaceY);
+        return go;
     }
 
     static void DropOnto(GameObject go, float surfaceY) => go.transform.position += Vector3.up * (surfaceY + RoomOrigin.y * 0f - Bounds(go).min.y);
@@ -702,18 +740,33 @@ public static class ChapterSceneBuilder
         string p = "Assets/Materials/Blood_" + System.IO.Path.GetFileNameWithoutExtension(texPath) + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(p);
         if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-        var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
-        if (ti != null && !ti.alphaIsTransparency) { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+        // Each blood texture comes with a normal map (the pool's raised rim, its clots, the
+        // runs standing off the wallpaper) and a smoothness map (glossy where it is deep and
+        // wet, matte where it has dried thin or clotted) -- see Assets/Textures/Nikolai.
+        string normal = texPath.Replace(".png", "_N.png"), gloss = texPath.Replace(".png", "_MS.png");
+        Import(texPath, TextureImporterType.Default, true);
+        Import(normal, TextureImporterType.NormalMap, false);
+        Import(gloss, TextureImporterType.Default, false);
         m.SetTexture("_BaseMap", A<Texture2D>(texPath));
         m.SetColor("_BaseColor", Color.white);
         m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.5f);
-        // Wet, but never reflecting the grey room back: pure red is the point.
-        m.SetFloat("_Smoothness", 0.62f);
+        m.SetTexture("_BumpMap", A<Texture2D>(normal));
+        m.SetFloat("_BumpScale", 1f);
+        m.EnableKeyword("_NORMALMAP");
+        m.SetTexture("_MetallicGlossMap", A<Texture2D>(gloss));
+        m.SetFloat("_Metallic", 0f);
+        m.SetFloat("_Smoothness", 1f);
+        m.SetFloat("_SmoothnessTextureChannel", 0f);
+        m.EnableKeyword("_METALLICSPECGLOSSMAP");
+        // Wet, but never reflecting the grey room back: pure red is the point. The lamp's
+        // own highlight still slides across it.
         m.SetFloat("_EnvironmentReflections", 0f);
         m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+        // Only a trace of glow, so the darkest corner is never pitch black; a stronger one
+        // flattened the blood into a sheet of red paint.
         m.EnableKeyword("_EMISSION");
         m.SetTexture("_EmissionMap", A<Texture2D>(texPath));
-        m.SetColor("_EmissionColor", new Color(0.22f, 0.0f, 0.0f));
+        m.SetColor("_EmissionColor", new Color(0.1f, 0.1f, 0.1f));
         m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
         m.EnableKeyword("_ALPHATEST_ON");
         m.renderQueue = (int)RenderQueue.AlphaTest;
@@ -734,34 +787,74 @@ public static class ChapterSceneBuilder
         return m;
     }
 
-    // The ПРОСЫПАЙСЯ decal: lit (so it darkens with the lamps), alpha-clipped (so it draws
-    // in the opaque queue the ColorKeep pass renders), double-sided.
+    // The ПРОСЫПАЙСЯ decals: the word written in blood with a finger, in three hands
+    // (Assets/Textures/WakeUp, made from the user's own lettering of the word). Lit, so the
+    // blood darkens with the lamps and catches their highlights where it is still wet;
+    // alpha-clipped, so it draws in the opaque queue the ColorKeep pass renders; double-sided.
+    // Each has a normal map (the blood stands proud of the plaster) and a smoothness map
+    // (glossy where it is thick and fresh, matte where it has dried thin).
     static void EnsureWakeUpMaterial()
     {
-        const string texPath = "Assets/Resources/WakeUp.png";
-        var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
-        if (ti != null && (!ti.alphaIsTransparency || ti.wrapMode != TextureWrapMode.Clamp))
+        const string dir = "Assets/Textures/WakeUp/";
+        for (int i = 0; i < 3; i++)
         {
-            ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.mipmapEnabled = true;
-            ti.SaveAndReimport();
+            string albedo = dir + "WakeUp_Blood_" + i + ".png", normal = dir + "WakeUp_Blood_" + i + "_N.png", gloss = dir + "WakeUp_Blood_" + i + "_MS.png";
+            Import(albedo, TextureImporterType.Default, true);
+            Import(normal, TextureImporterType.NormalMap, false);
+            Import(gloss, TextureImporterType.Default, false);
+
+            string p = "Assets/Materials/WakeUp_Decal_" + i + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(p);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
+            m.SetTexture("_BaseMap", A<Texture2D>(albedo));
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_AlphaClip", 1f);
+            m.SetFloat("_Cutoff", 0.4f);
+            m.EnableKeyword("_ALPHATEST_ON");
+            m.SetTexture("_BumpMap", A<Texture2D>(normal));
+            m.SetFloat("_BumpScale", 0.6f);
+            m.EnableKeyword("_NORMALMAP");
+            m.SetTexture("_MetallicGlossMap", A<Texture2D>(gloss));
+            m.SetFloat("_Metallic", 0f);
+            m.SetFloat("_Smoothness", 0.7f);             // scales the map: 0.22 dried .. 0.6 wet
+            m.SetFloat("_SmoothnessTextureChannel", 0f);
+            m.EnableKeyword("_METALLICSPECGLOSSMAP");
+            // No environment reflections: the grey probe washed a pale sheen over the whole
+            // word and turned the blood pink, like plastic. The lamps' own highlights stay.
+            m.SetFloat("_EnvironmentReflections", 0f);
+            m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            m.SetFloat("_Cull", 0f);
+            // The word glows its own blood-red, so it can be read in the dark as the lamps die
+            // behind him (the emission takes the texture's colour, so each stroke keeps its
+            // dark rim and its runs).
+            m.EnableKeyword("_EMISSION");
+            m.SetTexture("_EmissionMap", A<Texture2D>(albedo));
+            m.SetColor("_EmissionColor", new Color(1.8f, 1.8f, 1.8f));
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.renderQueue = (int)RenderQueue.AlphaTest;
+            EditorUtility.SetDirty(m);
         }
-        const string p = "Assets/Materials/WakeUp_Decal.mat";
-        var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-        if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, p); }
-        m.SetTexture("_BaseMap", A<Texture2D>(texPath));
-        m.SetColor("_BaseColor", Color.white);
-        m.SetFloat("_AlphaClip", 1f);
-        m.SetFloat("_Cutoff", 0.4f);
-        m.SetFloat("_Smoothness", 0.35f);
-        m.SetFloat("_Cull", 0f);
-        m.EnableKeyword("_ALPHATEST_ON");
-        // A faint glow of its own, so the word stays legible as the lamps die around it.
-        m.EnableKeyword("_EMISSION");
-        m.SetTexture("_EmissionMap", A<Texture2D>(texPath));
-        m.SetColor("_EmissionColor", new Color(0.45f, 0.03f, 0.03f));
-        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
-        m.renderQueue = (int)RenderQueue.AlphaTest;
-        EditorUtility.SetDirty(m);
+    }
+
+    static void Import(string path, TextureImporterType type, bool sRGB)
+    {
+        var ti = (TextureImporter)AssetImporter.GetAtPath(path);
+        if (ti == null) { Debug.LogWarning("[ChapterSceneBuilder] Missing texture " + path); return; }
+        bool cutout = type == TextureImporterType.Default && sRGB;
+        if (ti.textureType == type && ti.sRGBTexture == sRGB && ti.wrapMode == TextureWrapMode.Clamp && ti.npotScale == TextureImporterNPOTScale.None
+            && ti.mipMapsPreserveCoverage == cutout) return;
+        ti.textureType = type;
+        ti.sRGBTexture = sRGB;
+        ti.alphaIsTransparency = cutout;
+        ti.wrapMode = TextureWrapMode.Clamp;
+        ti.npotScale = TextureImporterNPOTScale.None;   // keep every run of the blood, not a resampled copy
+        ti.mipmapEnabled = true;
+        // Alpha-clipped thin strokes vanish in the smaller mip levels (their averaged alpha
+        // falls under the cutoff), so from across the hall the word lost whole letters.
+        // Preserving coverage at the material's cutoff keeps the word whole at any distance.
+        ti.mipMapsPreserveCoverage = cutout;
+        ti.alphaTestReferenceValue = 0.4f;
+        ti.SaveAndReimport();
     }
 
     // ------------------------------------------------------------------ menu

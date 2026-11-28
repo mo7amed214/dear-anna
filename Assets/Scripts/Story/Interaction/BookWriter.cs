@@ -107,7 +107,7 @@ public class BookWriter : MonoBehaviour
             {
                 var next = Available();
                 string prompt = next != null ? "Click to write in your book" : "Your book. There is nothing more to write tonight.";
-                GUI.Label(new Rect(Screen.width / 2 - 260, Screen.height - 45, 520, 30), prompt, PaperUtil.PromptStyle());
+                PaperUtil.Prompt(prompt, 520f, 45f);
             }
             return;
         }

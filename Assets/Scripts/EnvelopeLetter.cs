@@ -71,8 +71,7 @@ public class EnvelopeLetter : MonoBehaviour
         if (pickedUp || GameState.IsUIOpen) return;
         if (lookingAtEnvelope)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 150, Screen.height - 45, 300, 30),
-                "Press E to pick up the letter", PaperUtil.PromptStyle());
+            PaperUtil.Prompt("Press E to pick up the letter", 300f, 45f);
         }
     }
 }

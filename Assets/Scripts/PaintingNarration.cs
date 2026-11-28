@@ -175,10 +175,7 @@ public class PaintingNarration : MonoBehaviour
             string prompt = string.IsNullOrEmpty(displayName)
                 ? "Press E to look closer"
                 : "Press E to look closer -- " + displayName;
-            Rect promptRect = string.IsNullOrEmpty(displayName)
-                ? new Rect(Screen.width / 2 - 110, Screen.height - 45, 220, 30)
-                : new Rect(Screen.width / 2 - 210, Screen.height - 45, 420, 30);
-            GUI.Label(promptRect, prompt, PaperUtil.PromptStyle());
+            PaperUtil.Prompt(prompt, 420f, 45f);
         }
 
         if (narrationTimer > 0f && !string.IsNullOrEmpty(narration))
@@ -188,7 +185,7 @@ public class PaintingNarration : MonoBehaviour
 
         if (activeFocus == this && narrationTimer > 0f)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 110, Screen.height - 45, 220, 30), "Press Esc to look away", PaperUtil.PromptStyle());
+            PaperUtil.Prompt("Press Esc to look away", 220f, 45f);
         }
     }
 }

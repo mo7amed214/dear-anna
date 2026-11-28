@@ -123,6 +123,8 @@ public class StoryHUD : MonoBehaviour
 
     void DrawKeys(float u)
     {
+        // Give the bottom of the screen to a prompt whenever there is one.
+        if (Time.frameCount - PaperUtil.LastPromptFrame <= 2) return;
         var st = UIStyle.Text(Mathf.RoundToInt(14 * u), new Color(UIStyle.Bone.r, UIStyle.Bone.g, UIStyle.Bone.b, 0.55f), TextAnchor.LowerRight);
         UIStyle.ShadowLabel(new Rect(Screen.width - 640 * u, Screen.height - 40 * u, 612 * u, 24 * u),
             "I  kept things      J  journal      L  letters      Esc  pause", st);

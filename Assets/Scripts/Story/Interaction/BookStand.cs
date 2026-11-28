@@ -162,7 +162,7 @@ public class BookStand : MonoBehaviour
         if (reading < 0)
         {
             if (looking >= 0 && !GameState.IsUIOpen && story != null && looking < story.Books.Count)
-                GUI.Label(new Rect(Screen.width / 2 - 260, Screen.height - 45, 520, 30), "Click to read -- " + story.Books[looking].title, PaperUtil.PromptStyle());
+                PaperUtil.Prompt("Click to read -- " + story.Books[looking].title, 520f, 45f);
             return;
         }
 

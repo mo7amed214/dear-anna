@@ -164,7 +164,7 @@ public class TypewriterInteract : MonoBehaviour
             {
                 var r = Available();
                 string prompt = r != null ? r.typewriterPrompt : "There is nothing to write just now";
-                GUI.Label(new Rect(Screen.width / 2 - 220, Screen.height - 45, 440, 30), prompt, PaperUtil.PromptStyle());
+                PaperUtil.Prompt(prompt, 440f, 45f);
             }
             return;
         }

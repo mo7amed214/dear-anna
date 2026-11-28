@@ -97,11 +97,11 @@ public class MusicPlayer : MonoBehaviour
         if (lookingAtPlayer && !GameState.IsUIOpen)
         {
             string hint = currentTrack < 0 ? "Click to wind the gramophone" : "Click to change the record";
-            GUI.Label(new Rect(Screen.width / 2 - 160, Screen.height - 45, 320, 30), hint, PaperUtil.PromptStyle());
+            PaperUtil.Prompt(hint, 320f, 45f);
         }
         else if (messageTimer > 0f)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 220, Screen.height - 45, 440, 30), message, PaperUtil.PromptStyle());
+            PaperUtil.Prompt(message, 440f, 45f);
         }
     }
 }

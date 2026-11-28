@@ -162,12 +162,12 @@ public class SitInteract : MonoBehaviour
         {
             if (lookingAtChair && !GameState.IsUIOpen && !isTransitioning)
             {
-                GUI.Label(new Rect(Screen.width / 2 - 100, Screen.height - 65, 200, 30), "Click to sit down", PaperUtil.PromptStyle());
+                PaperUtil.Prompt("Click to sit down", 200f, 65f);
             }
         }
         else if (!GameState.IsUIOpen && !isTransitioning)
         {
-            GUI.Label(new Rect(Screen.width / 2 - 130, Screen.height - 45, 260, 30), "Press E to stand up", PaperUtil.PromptStyle());
+            PaperUtil.Prompt("Press E to stand up", 260f, 45f);
         }
     }
 }

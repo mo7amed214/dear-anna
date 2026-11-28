@@ -42,7 +42,7 @@ public class LightSwitch : MonoBehaviour
         if (lookingAtSwitch && !GameState.IsUIOpen)
         {
             string msg = isOn ? "Click to turn off the chandelier" : "Click to turn on the chandelier";
-            GUI.Label(new Rect(Screen.width / 2 - 160, Screen.height - 45, 320, 30), msg, PaperUtil.PromptStyle());
+            PaperUtil.Prompt(msg, 320f, 45f);
         }
     }
 }

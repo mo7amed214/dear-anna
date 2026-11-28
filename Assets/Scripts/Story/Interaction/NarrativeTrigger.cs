@@ -91,6 +91,6 @@ public class NarrativeTrigger : MonoBehaviour
     void OnGUI()
     {
         if (!lookingAt || GameState.IsUIOpen || string.IsNullOrEmpty(prompt)) return;
-        GUI.Label(new Rect(Screen.width / 2 - 260, Screen.height - 45, 520, 30), prompt, PaperUtil.PromptStyle());
+        PaperUtil.Prompt(prompt, 520f, 45f);
     }
 }
