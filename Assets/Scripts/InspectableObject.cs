@@ -29,6 +29,9 @@ public class InspectableObject : MonoBehaviour
     // convention as PaintingNarration.displayName -- blank by default, no effect on existing prompts.
     public string displayName = "";
 
+    // Optional inventory item (Resources/Story/Items/<id>) kept the first time this is picked up.
+    public string itemId = "";
+
     // Optional line Stanislav says when this is picked up -- used for the dream/mind-palace
     // exhibits (pocket watch, ring), left blank for ordinary real-world props (teacup, photo).
     [TextArea] public string narration = "";
@@ -55,8 +58,6 @@ public class InspectableObject : MonoBehaviour
     private Volume inspectionVolume;
     private DepthOfField depthOfField;
     private UniversalAdditionalCameraData cameraData;
-    private bool originalCanMove;
-    private bool originalCanLook;
     private bool originalPostProcessingState;
     private Camera holdCamera;
     private float originalNearClip;
@@ -104,12 +105,6 @@ public class InspectableObject : MonoBehaviour
 
         if (isHeld)
         {
-            if (playerMovement != null)
-            {
-                playerMovement.canMove = false;
-                playerMovement.canLook = false;
-            }
-
             Vector2 mouseDelta = Mouse.current.delta.ReadValue();
             inspectionYaw += mouseDelta.x * rotateSpeed;
             inspectionPitch -= mouseDelta.y * rotateSpeed;
@@ -167,12 +162,15 @@ public class InspectableObject : MonoBehaviour
         disabledColliders = GetComponentsInChildren<Collider>();
         foreach (Collider c in disabledColliders) c.enabled = false;
 
-        if (playerMovement != null)
+        PlayerControl.Lock(this);
+        AudioManager.Play("paper_rustle", 0.35f, 1.25f);
+        // Kept things go into the inventory; a narrated keepsake is also remembered in the journal.
+        var story = StoryStateManager.Instance;
+        if (story != null)
         {
-            originalCanMove = playerMovement.canMove;
-            originalCanLook = playerMovement.canLook;
-            playerMovement.canMove = false;
-            playerMovement.canLook = false;
+            story.AddItem(itemId);
+            if (!string.IsNullOrEmpty(narration))
+                story.AddJournal("Memories", string.IsNullOrEmpty(displayName) ? name : displayName, narration, false);
         }
         EnableBackgroundBlur(cam);
 
@@ -213,11 +211,8 @@ public class InspectableObject : MonoBehaviour
             foreach (Collider c in disabledColliders) if (c != null) c.enabled = true;
             disabledColliders = null;
         }
-        if (playerMovement != null)
-        {
-            playerMovement.canMove = originalCanMove;
-            playerMovement.canLook = originalCanLook;
-        }
+        PlayerControl.Unlock(this);
+        AudioManager.Play("paper_rustle", 0.25f, 0.9f);
         DisableBackgroundBlur();
         if (animator != null) animator.enabled = false;
         if (legacyAnimation != null) legacyAnimation.enabled = false;

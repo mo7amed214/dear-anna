@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55de9cb1dc1b7bd43aad6a930a02e92d, type: 3}
+  m_Name: Letter2_Anna_Home
+  m_EditorClassIdentifier: Assembly-CSharp::LetterData
+  id: Letter2_Anna_Home
+  title: From Anna
+  body: 'My dear Stasya,
+
+
+    You wrote that you want to come home. I read that line standing at the window, and then I had to sit down.
+
+
+    Come, then. My uncle says there is a room for you here, and work at his printing house if you want it. Not your kind of printing, only timetables and wedding cards, but honest work that nobody will shoot you for. I know what it costs you to put down the pen. I know because I watched my father refuse to.
+
+
+    Katya laughed at your story until she had the hiccups. She made me read it four times, and then she told it to Olya herself, and this time it ended in Moscow, because that is where we are. Olya has decided that you look like a bear. I have not corrected her.
+
+
+    Yakov says you haven''t been leaving your room. Please go out, even to the end of the street. Buy bread. Look at the river. You are allowed to.
+
+
+    I am keeping the flowers alive. You would laugh at how carefully.
+
+
+    Yours, forever, and soon,
+
+    Anna'
+  handwrittenScan: {fileID: 2800000, guid: 47a79e8689ad485438434f65a7ee5528, type: 3}
+  parchment: {fileID: 2800000, guid: 40f38cb7742b71949b931664ab3fc669, type: 3}
+  handwrittenFont: 1
+  voiceParts: []
+  flagOnRead: annaLetter2Read
+  itemId: anna_letter_2
+  composureDelta: 12
+  thoughtAfterReading: {fileID: 0}
+  journal:
+  - category: Events
+    title: Anna's answer
+    body: 'I told her I wanted to come home, and she said: come, then. There is a room for me at her uncle''s, and work at his printing house: timetables and wedding cards, honest work nobody will shoot me for.'

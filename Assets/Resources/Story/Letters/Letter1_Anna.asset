@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55de9cb1dc1b7bd43aad6a930a02e92d, type: 3}
+  m_Name: Letter1_Anna
+  m_EditorClassIdentifier: Assembly-CSharp::LetterData
+  id: Letter1_Anna
+  title: From Anna
+  body: 'Dear Stanislav,
+
+
+    I thought I had lost you like I lost my father. I''m glad you are okay, and I want you to know that the kids are safe.
+
+
+    They are with me at my uncle''s house in Moscow. They are fed, they are warm, and they are asleep as I write this. My uncle has been good to us, and he never asks me about you, which I am thankful for.
+
+
+    Ekaterina still remembers you. Every night before bed she tells Olga stories about her papa. Olga was too young to remember your face, so she asks me what you look like now, and I don''t know what to tell her. I don''t know what three years in Siberia did to you.
+
+
+    Your mother wrote to me that they let you go, and she gave me this address. She also wrote that your nerves are not good. I''m not going to ask you to pretend you are fine, Stanislav. You were never good at lying to me.
+
+
+    What the state did to you, what they inflicted on you, is inexcusable. But fighting this war much longer will only lead us further away from each other. Do you think you can fight much longer?
+
+
+    Your cousin is passing these letters along, so the secret police won''t read them. Send your reply through him, not the post. Ekaterina wants to know if you still remember her stories, so write something for her too.
+
+
+    And may God be with you in every step.
+
+
+    Yours, forever,
+
+    Anna'
+  handwrittenScan: {fileID: 2800000, guid: 47a79e8689ad485438434f65a7ee5528, type: 3}
+  parchment: {fileID: 2800000, guid: 40f38cb7742b71949b931664ab3fc669, type: 3}
+  handwrittenFont: 1
+  voiceParts: []
+  flagOnRead: annaLetter1Read
+  itemId: anna_letter_1
+  composureDelta: 6
+  thoughtAfterReading: {fileID: 11400000, guid: 61b8d8a211dc50e48b9ae01939882b63, type: 2}
+  journal:
+  - category: People
+    title: Anna Ivanovna
+    body: 'My wife. We met at one of the gatherings where I used to hand out my writing, and she was the one running it. We argued about Tolstoy all night; we both thought him too hopeful.
+
+
+      Her mother died bringing her into the world. The state shot her father for what he wrote, and his work goes on through her.
+
+
+      She loves flowers. She believes that whoever keeps a flower and cares for it has God on their side.'
+  - category: People
+    title: Ekaterina
+    body: Katya, our eldest. She was three when they sentenced me. Every night she tells her sister stories about her papa.
+  - category: People
+    title: Olga
+    body: Olya. She was one year old when they took me. She doesn't remember my face, and asks her mother what I look like now.
+  - category: People
+    title: Yakov Petrovich
+    body: My cousin, a railway clerk, and the best friend I have. He was relieved to hear I was alive. He carries Anna's letters between the mail sacks on the Moscow line, where the secret police don't think to look.
+  - category: People
+    title: My mother
+    body: "She never trusted the Tsar, and supported him anyway, because she did not believe going against him would bear fruit. '\u041F\u043B\u0435\u0442\u044C\u044E \u043E\u0431\u0443\u0445\u0430 \u043D\u0435 \u043F\u0435\u0440\u0435\u0448\u0438\u0431\u0451\u0448\u044C,' she used to say: you can't break an axe with a whip.\n\nI hated her for that once. Since Siberia, I understand her better than I want to."
+  - category: Events
+    title: The sentence
+    body: 'After 1905 they arrested me and sentenced me to be shot. At the last moment the Tsar commuted it: three years of hard labour in Siberia. That is where my nerves went. The doctors call it neurasthenia. The world feels as if it is shrinking around me.'

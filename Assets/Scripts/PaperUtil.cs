@@ -33,17 +33,36 @@ public static class PaperUtil
 
     static readonly Color Ink = new Color(0.22f, 0.16f, 0.1f);
 
-    // Konstruktor -- the single typeface for every line of in-game text. Loaded from
-    // Resources so no scene object has to hold a reference to it. Glyphs it lacks
-    // (brackets, '|', ';', '/', ellipsis) fall back to the OS font automatically.
-    private static Font gameFont;
+    // Old Standard -- the single typeface for every line of in-game text: a revival of the
+    // book faces Russian printers used around 1900 (OFL licence, Resources/Fonts), so the
+    // game reads like the printed matter of Stanislav's own time. Real italic and bold cuts
+    // are separate files; ItalicFont / BoldFont are used instead of Unity's faked styles.
+    private static Font gameFont, italicFont, boldFont;
 
     public static Font GameFont
     {
         get
         {
-            if (gameFont == null) gameFont = Resources.Load<Font>("Fonts/KonstruktorRegular");
+            if (gameFont == null) gameFont = Resources.Load<Font>("Fonts/OldStandard-Regular");
             return gameFont;
+        }
+    }
+
+    public static Font ItalicFont
+    {
+        get
+        {
+            if (italicFont == null) italicFont = Resources.Load<Font>("Fonts/OldStandard-Italic");
+            return italicFont;
+        }
+    }
+
+    public static Font BoldFont
+    {
+        get
+        {
+            if (boldFont == null) boldFont = Resources.Load<Font>("Fonts/OldStandard-Bold");
+            return boldFont;
         }
     }
 
@@ -93,13 +112,13 @@ public static class PaperUtil
 
     public static GUIStyle GreetingStyle(int fontSize = 17)
     {
-        GUIStyle s = new GUIStyle(GUI.skin.label) { font = GameFont, fontSize = fontSize, fontStyle = FontStyle.Italic };
+        GUIStyle s = new GUIStyle(GUI.skin.label) { font = ItalicFont, fontSize = fontSize, fontStyle = FontStyle.Normal };
         return LockedColor(s, Ink);
     }
 
     public static GUIStyle SignatureStyle(int fontSize = 17)
     {
-        GUIStyle s = new GUIStyle(GUI.skin.label) { font = GameFont, fontSize = fontSize, fontStyle = FontStyle.Italic, alignment = TextAnchor.MiddleRight };
+        GUIStyle s = new GUIStyle(GUI.skin.label) { font = ItalicFont, fontSize = fontSize, alignment = TextAnchor.MiddleRight };
         return LockedColor(s, Ink);
     }
 
@@ -111,7 +130,7 @@ public static class PaperUtil
 
     public static GUIStyle PromptStyle(int fontSize = 16)
     {
-        GUIStyle s = new GUIStyle(GUI.skin.label) { font = GameFont, fontSize = fontSize, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        GUIStyle s = new GUIStyle(GUI.skin.label) { font = BoldFont, fontSize = fontSize, alignment = TextAnchor.MiddleCenter };
         return LockedColor(s, new Color(0.95f, 0.72f, 0.25f)); // warm gold, not white
     }
 
@@ -186,7 +205,9 @@ public static class PaperUtil
         GUI.DrawTexture(inner, hovered ? flatHoverTex : flatFillTex);
         GUI.Label(inner, text, hovered ? flatTextHoverStyle : flatTextStyle);
 
-        return GUI.Button(rect, GUIContent.none, InvisibleHitStyle());
+        bool clicked = GUI.Button(rect, GUIContent.none, InvisibleHitStyle());
+        if (clicked) AudioManager.Play("ui_select", 0.45f);
+        return clicked;
     }
 
     // GUI.BeginScrollView auto-generates a scrollbar from the SHARED, GLOBAL GUI.skin --
@@ -201,14 +222,45 @@ public static class PaperUtil
         if (skinPatched) return;
         skinPatched = true;
 
-        KillHover(GUI.skin.verticalScrollbarThumb);
-        KillHover(GUI.skin.horizontalScrollbarThumb);
-        KillHover(GUI.skin.verticalScrollbar);
-        KillHover(GUI.skin.horizontalScrollbar);
-        KillHover(GUI.skin.verticalScrollbarUpButton);
-        KillHover(GUI.skin.verticalScrollbarDownButton);
-        KillHover(GUI.skin.horizontalScrollbarLeftButton);
-        KillHover(GUI.skin.horizontalScrollbarRightButton);
+        // Every scroll area in the game gets the same quiet scrollbar: no grey trough, no
+        // arrow buttons, just a thin ink rule that darkens slightly while dragged.
+        Texture2D clear = SolidTexture(new Color(0f, 0f, 0f, 0f));
+        Texture2D trough = SolidTexture(new Color(0.22f, 0.16f, 0.10f, 0.10f));
+        Texture2D thumb = SolidTexture(new Color(0.22f, 0.16f, 0.10f, 0.55f));
+        Texture2D thumbActive = SolidTexture(new Color(0.22f, 0.16f, 0.10f, 0.8f));
+
+        foreach (var bar in new[] { GUI.skin.verticalScrollbar, GUI.skin.horizontalScrollbar })
+        {
+            SetAll(bar, trough);
+            bar.border = new RectOffset(0, 0, 0, 0);
+            bar.padding = new RectOffset(0, 0, 0, 0);
+            bar.margin = new RectOffset(6, 0, 0, 0);
+        }
+        GUI.skin.verticalScrollbar.fixedWidth = 3f;
+        GUI.skin.horizontalScrollbar.fixedHeight = 3f;
+        foreach (var t in new[] { GUI.skin.verticalScrollbarThumb, GUI.skin.horizontalScrollbarThumb })
+        {
+            SetAll(t, thumb);
+            t.active.background = thumbActive;
+            t.border = new RectOffset(0, 0, 0, 0);
+            t.padding = new RectOffset(0, 0, 0, 0);
+        }
+        GUI.skin.verticalScrollbarThumb.fixedWidth = 3f;
+        GUI.skin.horizontalScrollbarThumb.fixedHeight = 3f;
+        foreach (var b in new[] { GUI.skin.verticalScrollbarUpButton, GUI.skin.verticalScrollbarDownButton,
+                                  GUI.skin.horizontalScrollbarLeftButton, GUI.skin.horizontalScrollbarRightButton })
+        {
+            SetAll(b, clear);
+            b.fixedWidth = 0f; b.fixedHeight = 0f;
+            b.margin = new RectOffset(0, 0, 0, 0);
+        }
+        GUI.skin.scrollView.normal.background = null;
+    }
+
+    static void SetAll(GUIStyle s, Texture2D tex)
+    {
+        s.normal.background = tex; s.hover.background = tex; s.active.background = tex; s.focused.background = tex;
+        s.onNormal.background = tex; s.onHover.background = tex; s.onActive.background = tex; s.onFocused.background = tex;
     }
 
     static void KillHover(GUIStyle s)

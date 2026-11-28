@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de0252ba48249d54a81c5bec5c647bdd, type: 3}
+  m_Name: C2_EnterPalace
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  lines:
+  - speaker: Stanislav
+    text: These are my things. Our things.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: Everything I ever kept, hung up like a museum nobody visits.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  flagToSetWhenFinished: 
+  blocking: 0
+  journalCategory: Dreams
+  journalTitle: The hall behind the door

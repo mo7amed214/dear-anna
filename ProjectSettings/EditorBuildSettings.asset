@@ -6,8 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/MainMenu.unity
+    guid: b08355593cf8517409f4c738685f81a9
+  - enabled: 1
+    path: Assets/Scenes/Chapter1_MyDarling.unity
+    guid: 0bbc1bccf5cd13a468a51f431e418d8e
+  - enabled: 1
+    path: Assets/Scenes/Chapter2_TheDreamPalace.unity
+    guid: 82751e83654d6cb4e8716281746417a8
+  - enabled: 1
+    path: Assets/Scenes/Chapter3_Nikolai.unity
+    guid: a16ca0de95de27046945911afd225620
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

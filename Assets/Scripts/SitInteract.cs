@@ -74,7 +74,8 @@ public class SitInteract : MonoBehaviour
         standPosition = player.transform.position;
         standRotation = player.transform.rotation;
 
-        if (fpm != null) { fpm.canMove = false; fpm.canLook = false; }
+        PlayerControl.Lock(this);
+        AudioManager.Play("creak_" + Random.Range(0, 3), 0.5f, 1.2f);
         if (cc != null) cc.enabled = false;
 
         Vector3 seatPos = transform.position + seatWorldOffset;
@@ -111,7 +112,9 @@ public class SitInteract : MonoBehaviour
     {
         yield return new WaitForSeconds(BlendDuration() + 0.05f);
         player.transform.SetPositionAndRotation(pos, rot);
-        if (fpm != null) fpm.canLook = true;
+        // Seated: free to look around, still not free to walk.
+        PlayerControl.Unlock(this);
+        PlayerControl.Lock(this, true, false);
         isTransitioning = false;
     }
 
@@ -128,7 +131,8 @@ public class SitInteract : MonoBehaviour
         player.transform.SetPositionAndRotation(standPosition, standRotation);
 
         if (cc != null) cc.enabled = true;
-        if (fpm != null) fpm.canMove = true;
+        PlayerControl.Unlock(this);
+        AudioManager.Play("creak_" + Random.Range(0, 3), 0.4f, 1.1f);
 
         if (CameraRig.Instance != null) CameraRig.Instance.ShowFirstPerson();
 
@@ -163,8 +167,7 @@ public class SitInteract : MonoBehaviour
         }
         else if (!GameState.IsUIOpen && !isTransitioning)
         {
-            Rect box = new Rect(Screen.width / 2 - 130, 20, 260, 44);
-            GUI.Box(box, "Press  E  to stand up", standStyle);
+            GUI.Label(new Rect(Screen.width / 2 - 130, Screen.height - 45, 260, 30), "Press E to stand up", PaperUtil.PromptStyle());
         }
     }
 }

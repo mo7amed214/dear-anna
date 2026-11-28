@@ -8,7 +8,6 @@ public class LetterArchive : MonoBehaviour
     private Vector2 listScroll;
     private Vector2 readScroll;
 
-    private FirstPersonMove fpm;
     private Texture2D paperTexture;
 
     void Awake()
@@ -18,7 +17,7 @@ public class LetterArchive : MonoBehaviour
 
     void Update()
     {
-        if (GameState.IsDreaming) return;
+        if (GameState.IsDreaming || ChapterDirector.Current == null || PauseMenu.IsPaused) return;
 
         if (Keyboard.current != null && Keyboard.current.lKey.wasPressedThisFrame)
         {
@@ -52,13 +51,9 @@ public class LetterArchive : MonoBehaviour
         openIndex = -1;
         GameState.IsUIOpen = true;
 
-        GameObject player = GameObject.Find("Player");
-        fpm = player != null ? player.GetComponent<FirstPersonMove>() : null;
-        if (fpm != null) fpm.canLook = false;
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        PaperUtil.ShowPaperCursor();
+        PlayerControl.Lock(this);
+        PlayerControl.ShowCursor(true);
+        AudioManager.Play("paper_rustle", 0.7f);
     }
 
     void CloseArchive()
@@ -67,28 +62,22 @@ public class LetterArchive : MonoBehaviour
         openIndex = -1;
         GameState.IsUIOpen = false;
 
-        if (fpm != null) fpm.canLook = true;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        PaperUtil.ShowDefaultCursor();
+        PlayerControl.Unlock(this);
+        PlayerControl.ShowCursor(false);
+        AudioManager.Play("paper_rustle", 0.5f);
     }
 
     void OnGUI()
     {
         PaperUtil.EnsureNoScrollbarHover();
-        if (!isOpen)
-        {
-            if (!GameState.IsDreaming)
-            {
-                GUI.Label(new Rect(Screen.width - 230, 16, 210, 22), "Press L to open your letters", PaperUtil.HintStyle(13));
-            }
-            return;
-        }
+        if (!isOpen) return;   // the key hint lives in StoryHUD now
+        GUI.depth = -5;
+        UIStyle.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.55f));
 
         float panelWidth = 640f;
         float panelHeight = 560f;
         Rect panel = new Rect(Screen.width / 2f - panelWidth / 2f, Screen.height / 2f - panelHeight / 2f, panelWidth, panelHeight);
-        GUI.DrawTexture(panel, paperTexture);
+        UIStyle.PaperPanel(panel);
 
         if (openIndex < 0)
         {

@@ -27,23 +27,38 @@ public class DreamDoor : MonoBehaviour
         isOpen = false;
     }
 
+    public bool IsOpen => isOpen;
+
     public void Open()
     {
         if (isOpen) return;
         isOpen = true;
+        AudioManager.PlayAt("door_open", transform.position + Vector3.up, 0.9f, 1.5f, 14f, 0.8f);
         if (swingRoutine != null) StopCoroutine(swingRoutine);
-        swingRoutine = StartCoroutine(Swing(openAngle));
+        swingRoutine = StartCoroutine(Swing(openAngle, swingDuration));
     }
 
-    public void Close()
+    public void Close() => Close(swingDuration);
+
+    // A short duration is a slam (the end of the second dream); the sound is the caller's.
+    public void Close(float duration)
     {
         if (!isOpen) return;
         isOpen = false;
         if (swingRoutine != null) StopCoroutine(swingRoutine);
-        swingRoutine = StartCoroutine(Swing(0f));
+        swingRoutine = StartCoroutine(Swing(0f, duration));
     }
 
-    IEnumerator Swing(float targetAngle)
+    // Snaps shut with no animation -- used when a chapter begins with the door closed.
+    public void ResetClosed()
+    {
+        if (swingRoutine != null) StopCoroutine(swingRoutine);
+        isOpen = false;
+        if (leftDoor != null) leftDoor.localRotation = leftClosedRotation;
+        if (rightDoor != null) rightDoor.localRotation = rightClosedRotation;
+    }
+
+    IEnumerator Swing(float targetAngle, float swingDuration)
     {
         Quaternion leftFrom = leftDoor != null ? leftDoor.localRotation : Quaternion.identity;
         Quaternion rightFrom = rightDoor != null ? rightDoor.localRotation : Quaternion.identity;

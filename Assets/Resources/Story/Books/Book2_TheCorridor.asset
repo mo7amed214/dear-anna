@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e748ff7571cf1ff4d8ca6fb18a247aca, type: 3}
+  m_Name: Book2_TheCorridor
+  m_EditorClassIdentifier: Assembly-CSharp::BookNoteData
+  id: Book2_TheCorridor
+  title: II. The Corridor
+  requiredFlags:
+  - dream1Seen
+  opening: The dream, before it fades.
+  lines:
+  - options:
+    - A corridor with the paper peeling off its walls, and red on everything.
+    - A hallway I have never seen, and I knew every inch of it.
+    optionFlags: []
+  - options:
+    - 'Every door had the same words painted on it: DON''T OPEN.'
+    - The words on the doors were in a hand I almost recognised. DON'T OPEN.
+    optionFlags: []
+  - options:
+    - I opened the last one anyway.
+    - I told myself not to, and my hand opened it.
+    optionFlags: []
+  - options:
+    - Someone was waiting in the dark with a gun, and it went off.
+    - There was a gun in the dark. I don't think it was meant for me. I think I was only in the way.
+    optionFlags: []
+  closing: I have heard that shot before. I can't think where.
+  flagOnWritten: book2Written
+  spineColor: 1
+  composureDelta: 6

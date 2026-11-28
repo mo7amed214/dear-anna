@@ -26,11 +26,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: b1f7afeb245d4bb47b8139f011099416, type: 3}
+        m_Texture: {fileID: 2800000, guid: 8880ec8d7288fd34b8adaac19a5b0792, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: b1f7afeb245d4bb47b8139f011099416, type: 3}
+        m_Texture: {fileID: 2800000, guid: 8880ec8d7288fd34b8adaac19a5b0792, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -52,8 +52,8 @@ Material:
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.8, g: 0.8, b: 0.8, a: 1}
-    - _Color: {r: 0.8, g: 0.8, b: 0.8, a: 1}
+    - _BaseColor: {r: 0.92, g: 0.92, b: 0.92, a: 1}
+    - _Color: {r: 0.92, g: 0.92, b: 0.92, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &1989283869177459448

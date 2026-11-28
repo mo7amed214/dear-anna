@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55de9cb1dc1b7bd43aad6a930a02e92d, type: 3}
+  m_Name: Letter2_Anna_Fight
+  m_EditorClassIdentifier: Assembly-CSharp::LetterData
+  id: Letter2_Anna_Fight
+  title: From Anna
+  body: 'My dear Stasya,
+
+
+    I knew what you would answer before I opened it. I think I knew when I married you.
+
+
+    I won''t beg you to stop. My father''s friends begged him, and he looked at them the way you look at me when I tell you to eat: kindly, and as if I were a child. But I will say this once, plainly, since you asked me never to lie to you. The state does not need to shoot you again. It only needs to keep you in that room, alone, and wait.
+
+
+    Katya laughed at your story until she had the hiccups. She made me read it four times, and then she told it to Olya herself, and this time it ended in Moscow, because that is where we are. Olya has decided that you look like a bear.
+
+
+    Yakov says you haven''t been leaving your room. Go out, Stasya. Fight them if you must, but not from inside four walls.
+
+
+    I am keeping the flowers alive.
+
+
+    Yours, forever,
+
+    Anna'
+  handwrittenScan: {fileID: 2800000, guid: 47a79e8689ad485438434f65a7ee5528, type: 3}
+  parchment: {fileID: 2800000, guid: 40f38cb7742b71949b931664ab3fc669, type: 3}
+  handwrittenFont: 1
+  voiceParts: []
+  flagOnRead: annaLetter2Read
+  itemId: anna_letter_2
+  composureDelta: 5
+  thoughtAfterReading: {fileID: 0}
+  journal:
+  - category: Events
+    title: Anna's answer
+    body: 'I told her I could not stop fighting. She did not beg me to. She only wrote that the state doesn''t need to shoot me again: it only needs to keep me in this room, alone, and wait.'

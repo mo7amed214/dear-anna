@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de0252ba48249d54a81c5bec5c647bdd, type: 3}
+  m_Name: C1_Wake
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  lines:
+  - speaker: Stanislav
+    text: Left and right. Left and right.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: It never stops swinging. I don't think anyone else can see it move.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: Not my room. Not my bed. Three years, and I still wake up expecting the barracks.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  flagToSetWhenFinished: 
+  blocking: 1
+  journalCategory: 
+  journalTitle: 

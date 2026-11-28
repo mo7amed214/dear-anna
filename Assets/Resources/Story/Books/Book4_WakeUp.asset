@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e748ff7571cf1ff4d8ca6fb18a247aca, type: 3}
+  m_Name: Book4_WakeUp
+  m_EditorClassIdentifier: Assembly-CSharp::BookNoteData
+  id: Book4_WakeUp
+  title: IV. What Yakov Said
+  requiredFlags:
+  - yakovNote2Read
+  opening: Yakov says I was the one who found him.
+  lines:
+  - options:
+    - "The walls said it in Mother's language, not in Anna's: \u043F\u0440\u043E\u0441\u044B\u043F\u0430\u0439\u0441\u044F."
+    - It was written in red, the way the doors in the corridor were.
+    optionFlags: []
+  - options:
+    - Yakov is right. Whatever is in that safe, I put it there myself, and I am going to open it.
+    - Yakov is wrong. Kolya is on Vasilievsky, and he is busy, and that is all there is to it.
+    optionFlags:
+    - facedTruth
+    - deniedTruth
+  closing: Tonight I will sleep, and the safe will be there.
+  flagOnWritten: book4Written
+  spineColor: 3
+  composureDelta: 6

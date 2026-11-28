@@ -73,6 +73,9 @@ public class MusicPlayer : MonoBehaviour
         if (tracks == null || tracks.Length == 0) return;
 
         currentTrack = (currentTrack + 1) % tracks.Length;
+        // Anna and he used to play these. The music steadies him, a little.
+        StoryStateManager.Instance?.ChangeComposure(3f);
+        AudioManager.PlayAt("metal_click", transform.position, 0.5f, 1f, 6f, 1.3f);
         audioSource.clip = tracks[currentTrack];
         audioSource.Play();
 

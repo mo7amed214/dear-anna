@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55de9cb1dc1b7bd43aad6a930a02e92d, type: 3}
+  m_Name: Note2_Yakov
+  m_EditorClassIdentifier: Assembly-CSharp::LetterData
+  id: Note2_Yakov
+  title: From Yakov
+  body: 'Stasya,
+
+
+    I came by twice this week and you would not open the door. Your landlady says you talk to someone in there at night.
+
+
+    You have written to Kolya three times now. I have all three letters in my coat. I can''t carry them anywhere, and I can''t keep pretending I don''t know why you keep writing them.
+
+
+    You were there. In October, when they let you come back, you went to Kolya''s room on Vasilievsky before you even came to me. You were the one who found him. You sat with him until the police came, and then you stopped talking, and when you started again you asked me how he was.
+
+
+    I''m sorry. I should have told you weeks ago. The doctor said not to push you. I am pushing you now, because I would rather you hated me than went on like this.
+
+
+    I''ll come on Sunday. Open the door.
+
+
+    Yakov'
+  handwrittenScan: {fileID: 0}
+  parchment: {fileID: 2800000, guid: 40f38cb7742b71949b931664ab3fc669, type: 3}
+  handwrittenFont: 1
+  voiceParts: []
+  flagOnRead: yakovNote2Read
+  itemId: yakov_note_2
+  composureDelta: -12
+  thoughtAfterReading: {fileID: 11400000, guid: 3488943b04270b04f9ea87e80efe215a, type: 2}
+  journal:
+  - category: Events
+    title: What I don't remember
+    body: Yakov says that in October, before I even went to him, I went to Kolya's room on Vasilievsky, and that I was the one who found him.

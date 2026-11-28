@@ -1,0 +1,5 @@
+Sound effects
+=============
+*.ogg  -- Kenney (kenney.nl): RPG Audio, Impact Sounds, Interface Sounds. CC0 1.0 (public domain).
+*.wav  -- synthesised for Dear Anna (numpy/scipy): shotgun, heartbeat, drone, power cut, gasp,
+          whispers, stinger, wind, knock, door slam, pen, typewriter, chimes.

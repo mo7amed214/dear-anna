@@ -11,8 +11,18 @@ public class FirstPersonMove : MonoBehaviour
     [HideInInspector] public bool canMove = true;
     [HideInInspector] public bool canLook = true;
 
+    // Stanislav doesn't run -- except once, in the dream, when the lights start dying
+    // behind him. DreamEscapeSequence turns this on for the chase (hold Shift).
+    [HideInInspector] public bool canRun = false;
+    public float runSpeed = 5.6f;
+
+    // Footsteps: one creak of floorboard per stride, quicker and heavier when running.
+    public float strideLength = 0.62f;
+    public float footstepVolume = 0.32f;
+
     private CharacterController controller;
     private float verticalVelocity;
+    private float strideTravel;
 
     void Awake()
     {
@@ -81,9 +91,21 @@ public class FirstPersonMove : MonoBehaviour
         }
         verticalVelocity += gravity * Time.deltaTime;
 
-        Vector3 velocity = move * moveSpeed;
+        bool running = canRun && Keyboard.current.leftShiftKey.isPressed;
+        Vector3 velocity = move * (running ? runSpeed : moveSpeed);
         velocity.y = verticalVelocity;
 
+        Vector3 before = transform.position;
         controller.Move(velocity * Time.deltaTime);
+
+        Vector3 delta = transform.position - before;
+        delta.y = 0f;
+        strideTravel += delta.magnitude;
+        float stride = running ? strideLength * 1.45f : strideLength;
+        if (strideTravel >= stride && controller.isGrounded)
+        {
+            strideTravel = 0f;
+            AudioManager.PlayRandom("footstep_wood", 5, running ? footstepVolume * 1.5f : footstepVolume, 0.08f);
+        }
     }
 }

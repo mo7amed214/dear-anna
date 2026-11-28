@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f669c504a40fada41b93333ab7469695, type: 3}
+  m_Name: Objectives
+  m_EditorClassIdentifier: Assembly-CSharp::ObjectiveData
+  steps:
+  - chapter: 1
+    requires:
+    - ch1_introDone
+    until:
+    - annaLetter1Read
+    text: Pick up the letter under the door.
+  - chapter: 1
+    requires:
+    - annaLetter1Read
+    until:
+    - reply1Sent
+    text: Write back to Anna and the girls at the typewriter.
+  - chapter: 1
+    requires:
+    - reply1Sent
+    until:
+    - letterToNikolaiWritten
+    text: Write to your brother, Nikolai.
+  - chapter: 1
+    requires:
+    - letterToNikolaiWritten
+    until:
+    - book1Written
+    text: Begin writing your story in the book on the desk.
+  - chapter: 1
+    requires:
+    - book1Written
+    until:
+    - slept1
+    text: Go to bed.
+  - chapter: 1
+    requires:
+    - dream1Seen
+    until:
+    - book2Written
+    text: Write the dream down in your book before it fades.
+  - chapter: 1
+    requires:
+    - daysPassed
+    until:
+    - annaLetter2Read
+    text: Someone is at the door.
+  - chapter: 1
+    requires:
+    - annaLetter2Read
+    until:
+    - yakovNote1Read
+    text: Read Yakov's note.
+  - chapter: 1
+    requires:
+    - yakovNote1Read
+    until:
+    - ch1_complete
+    text: Sleep.
+  - chapter: 2
+    requires:
+    - dream2Begun
+    until:
+    - enteredPalace
+    text: Go through the open door.
+  - chapter: 2
+    requires:
+    - enteredPalace
+    until:
+    - wakeUpSeen
+    text: Walk among the things you keep. Find your father's safe.
+  - chapter: 2
+    requires:
+    - wakeUpSeen
+    until:
+    - reachedDoor
+    text: RUN. Get back to the door.  (Hold Shift)
+  - chapter: 2
+    requires:
+    - wokeFromPalace
+    until:
+    - yakovNote2Read
+    text: Someone is at the door.
+  - chapter: 2
+    requires:
+    - yakovNote2Read
+    until:
+    - book4Written
+    text: Write down what Yakov told you, and what you believe.
+  - chapter: 2
+    requires:
+    - book4Written
+    until:
+    - ch2_complete
+    text: Sleep.
+  - chapter: 3
+    requires:
+    - ch3_started
+    until:
+    - safeOpened
+    text: Open your father's safe.
+  - chapter: 3
+    requires:
+    - safeOpened
+    until:
+    - inNikolaiRoom
+    text: Take the note.
+  - chapter: 3
+    requires:
+    - inNikolaiRoom
+    - facedTruth
+    until:
+    - nikolaiNoteRead
+    text: Read Kolya's note.
+  - chapter: 3
+    requires:
+    - inNikolaiRoom
+    - deniedTruth
+    until:
+    - roomTidied
+    text: Tidy Kolya's room.
+  - chapter: 3
+    requires:
+    - wokeAtDawn
+    until:
+    - finalLetterSent
+    text: Write to Anna.

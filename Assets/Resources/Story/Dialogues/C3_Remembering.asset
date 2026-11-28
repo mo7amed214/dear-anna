@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de0252ba48249d54a81c5bec5c647bdd, type: 3}
+  m_Name: C3_Remembering
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueData
+  lines:
+  - speaker: Stanislav
+    text: October. The door was unlocked. I remember thinking that was strange.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: I sat with him until the police came. I held the note the whole time, and I never gave it to them.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: I put it away with Father's revolver, somewhere I would never have to open.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  - speaker: Stanislav
+    text: And then I wrote to him. Three times.
+    voice: {fileID: 0}
+    sfx: 
+    holdSeconds: 0
+  flagToSetWhenFinished: 
+  blocking: 1
+  journalCategory: Events
+  journalTitle: October

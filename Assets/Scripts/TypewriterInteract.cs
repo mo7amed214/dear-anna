@@ -2,36 +2,17 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// The typewriter on the writing desk: where Stanislav answers his letters.
+//
+// It holds a list of ReplyLetterData assets and offers the first one whose required flags
+// are set and which hasn't been posted yet -- so the same machine writes to Anna and the
+// girls, then to Nikolai, as the story reaches each letter. Each blank is filled by picking
+// one of its options; an option can set a story flag, which is how the central choice of
+// the game (keep fighting, or come home) is made in Stanislav's own words.
 public class TypewriterInteract : MonoBehaviour
 {
     public float interactDistance = 2.5f;
-
-    private const string SentTitle = "To Anna";
-
-    // The passage is split around each blank. segments.Length == blankOptions.Length + 1.
-    // Deliberately long and answers every thread Anna raised, matching the weight of her own letter.
-    private static readonly string[] segments =
-    {
-        "Dear Anna,\n\nYour letter took twelve days to reach me, which I am told is not the worst delay this month. I read it standing in the cold of my own room, and I have been turning over how to answer it honestly ever since, rather than simply well.\n\nWhat happened before the Winter Palace, from everything reaching me here, was ",
-        ".\n\nAs for your mother, and mine for that matter, I think on this question she is ",
-        " than either of us has had the luxury of being lately. I do not say that to excuse her, only because I understand now how much easier certainty is than doubt, and how much it costs to give it up.\n\nYour news of the house troubles me more than I let on when I first read it. The Petrovna girl leaving for the factory towns, your brother's shop closed eleven days -- I think what is reaching us from the capital is ",
-        ", and I am ashamed that I am no closer to understanding it here than you are there, only further from having to look at it directly each day.\n\nTell the children, when they still ask, that their father thinks of them ",
-        ". I have not decided whether I hope they keep asking or stop -- both feel like a kind of grief to me now, only differently timed.\n\nAs for honesty between the two of us, Anna, I have not been as honest with you as I ",
-        ". You asked me to write plainly rather than comfortably, so here it is plainly, for whatever it costs us both: I do not know if any of this ends well, for the country or for us, and I am tired of writing as though I do.\n\nWhatever comes for Russia now, I think of you ",
-        ", more than these pages could ever show you. And I find myself returning to the question you left me with -- whether this desk of mine, so far from everything happening to you, is a mercy or the cruelest part of where I have ended up. Having sat with it longer than I should admit, I have come to believe it is ",
-        ".\n\n-- Stanislav"
-    };
-
-    private static readonly string[][] blankOptions =
-    {
-        new[] { "a crime someone will answer for", "a tragedy, whatever the cause", "more than I know how to judge from this far away" },
-        new[] { "more certain", "more frightened", "further from honest" },
-        new[] { "reaching further than either of us wants to admit", "still mostly rumor dressed as fact", "something I should have seen coming sooner" },
-        new[] { "every single night", "more than my letters manage to say", "with a guilt I have not found the words for" },
-        new[] { "should have been", "could have been", "am only now learning how to be" },
-        new[] { "more than I write down", "with a fear I cannot name", "every hour the post is late" },
-        new[] { "a mercy I have done nothing to deserve", "the cruelest part, dressed up as safety", "both, depending on the hour you ask me" }
-    };
+    public ReplyLetterData[] replies;
 
     private bool isWriting;
     private bool lookingAtTypewriter;
@@ -39,14 +20,21 @@ public class TypewriterInteract : MonoBehaviour
     private string[] chosen;
     private bool posted;
     private Vector2 scroll;
+    private ReplyLetterData active;
     private GameState.LetterEntry sentEntry;
 
-    private FirstPersonMove fpm;
-    private Texture2D paperTexture;
-
-    void Awake()
+    // The letter the typewriter would open right now, or null if there's nothing to write.
+    ReplyLetterData Available()
     {
-        paperTexture = PaperUtil.MakePaperTexture(512, 384);
+        var story = StoryStateManager.Instance;
+        if (story == null || replies == null) return null;
+        foreach (var r in replies)
+        {
+            if (r == null) continue;
+            if (!string.IsNullOrEmpty(r.flagOnPosted) && story.HasFlag(r.flagOnPosted)) continue;
+            if (story.HasAll(r.requiredFlags)) return r;
+        }
+        return null;
     }
 
     void Update()
@@ -56,11 +44,11 @@ public class TypewriterInteract : MonoBehaviour
 
         if (!isWriting)
         {
-            lookingAtTypewriter = CheckGaze();
-            if (lookingAtTypewriter && GameState.AnnaLetterRead && !GameState.IsUIOpen
-                && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            lookingAtTypewriter = Gaze.IsLookingAt(this, interactDistance);
+            if (lookingAtTypewriter && !GameState.IsUIOpen && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
             {
-                StartWriting();
+                var r = Available();
+                if (r != null) StartWriting(r);
             }
         }
 
@@ -70,80 +58,96 @@ public class TypewriterInteract : MonoBehaviour
         }
     }
 
-    bool CheckGaze()
+    void StartWriting(ReplyLetterData reply)
     {
-        Camera cam = Camera.main;
-        if (cam == null) return false;
-        Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
-        {
-            return hit.collider.GetComponentInParent<TypewriterInteract>() == this;
-        }
-        return false;
-    }
-
-    void StartWriting()
-    {
+        active = reply;
         isWriting = true;
         GameState.IsUIOpen = true;
         currentBlank = 0;
         posted = false;
-        chosen = new string[blankOptions.Length];
+        chosen = new string[active.blanks.Length];
         scroll = Vector2.zero;
+        sentEntry = null;
 
-        GameObject player = GameObject.Find("Player");
-        fpm = player != null ? player.GetComponent<FirstPersonMove>() : null;
-        if (fpm != null) fpm.canLook = false;
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        PaperUtil.ShowPaperCursor();
+        PlayerControl.Lock(this);
+        PlayerControl.ShowCursor(true);
+        AudioManager.Play("paper_rustle", 0.6f);
     }
 
     void StopWriting()
     {
         isWriting = false;
         GameState.IsUIOpen = false;
+        PlayerControl.Unlock(this);
+        PlayerControl.ShowCursor(false);
 
-        if (fpm != null) fpm.canLook = true;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        PaperUtil.ShowDefaultCursor();
+        // The letter only counts as sent once it has actually been folded away posted --
+        // the flag (and the thought that follows) wait until the page is out of the machine.
+        if (posted && active != null)
+        {
+            var story = StoryStateManager.Instance;
+            if (story != null && !story.HasFlag(active.flagOnPosted))
+            {
+                // The choices that matter are recorded only once the letter is really sent,
+                // so "Start again" can never leave two contradicting decisions behind.
+                for (int b = 0; b < active.blanks.Length; b++)
+                {
+                    var blank = active.blanks[b];
+                    if (blank.optionFlags == null) continue;
+                    int idx = System.Array.IndexOf(blank.options, chosen[b]);
+                    if (idx >= 0 && idx < blank.optionFlags.Length) story.SetFlag(blank.optionFlags[idx]);
+                }
+                story.ChangeComposure(active.composureDelta);
+                story.SetFlag(active.flagOnPosted);
+                if (active.thoughtAfterPosting != null) DialogueManager.Play(active.thoughtAfterPosting);
+            }
+        }
     }
 
-    void ChooseOption(string option)
+    void ChooseOption(int optionIndex)
     {
-        chosen[currentBlank] = option;
+        var blank = active.blanks[currentBlank];
+        chosen[currentBlank] = blank.options[optionIndex];
+
+        // A burst of keys for the words just typed.
+        int keys = Mathf.Clamp(chosen[currentBlank].Length / 6, 3, 9);
+        for (int i = 0; i < keys; i++) Invoke(nameof(KeyClick), i * 0.06f);
+
         currentBlank++;
-        if (currentBlank >= blankOptions.Length)
+        if (currentBlank >= active.blanks.Length)
         {
             posted = true;
             scroll = Vector2.zero;
+            Invoke(nameof(Bell), keys * 0.06f + 0.1f);
 
             if (sentEntry == null)
             {
-                sentEntry = new GameState.LetterEntry { title = SentTitle, incoming = false };
+                sentEntry = new GameState.LetterEntry { title = active.title, incoming = false };
                 GameState.Archive.Add(sentEntry);
             }
             sentEntry.body = BuildSentence();
         }
     }
 
+    void KeyClick() => AudioManager.Play("typewriter_key", 0.55f, Random.Range(0.92f, 1.08f));
+    void Bell() => AudioManager.Play("typewriter_bell", 0.45f);
+
     void RestartLetter()
     {
         currentBlank = 0;
         posted = false;
-        chosen = new string[blankOptions.Length];
+        chosen = new string[active.blanks.Length];
         scroll = Vector2.zero;
+        AudioManager.Play("paper_rustle", 0.6f);
     }
 
     string BuildSentence()
     {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < segments.Length; i++)
+        for (int i = 0; i < active.segments.Length; i++)
         {
-            sb.Append(segments[i]);
-            if (i < blankOptions.Length)
+            sb.Append(active.segments[i]);
+            if (i < active.blanks.Length)
             {
                 sb.Append(chosen[i] != null ? chosen[i] : "_____");
             }
@@ -156,22 +160,27 @@ public class TypewriterInteract : MonoBehaviour
         PaperUtil.EnsureNoScrollbarHover();
         if (!isWriting)
         {
-            if (lookingAtTypewriter && !GameState.IsUIOpen && GameState.AnnaLetterRead)
+            if (lookingAtTypewriter && !GameState.IsUIOpen)
             {
-                GUI.Label(new Rect(Screen.width / 2 - 140, Screen.height - 45, 280, 30), "Click the typewriter to answer Anna", PaperUtil.PromptStyle());
+                var r = Available();
+                string prompt = r != null ? r.typewriterPrompt : "There is nothing to write just now";
+                GUI.Label(new Rect(Screen.width / 2 - 220, Screen.height - 45, 440, 30), prompt, PaperUtil.PromptStyle());
             }
             return;
         }
 
-        float panelWidth = 640f;
-        float panelHeight = 560f;
+        GUI.depth = -10;
+        UIStyle.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.55f));
+        float panelWidth = 680f;
+        float panelHeight = 600f;
         Rect panel = new Rect(Screen.width / 2 - panelWidth / 2, Screen.height / 2 - panelHeight / 2, panelWidth, panelHeight);
-        GUI.DrawTexture(panel, paperTexture);
+        UIStyle.PaperPanel(panel);
+        GUI.Label(new Rect(panel.x + 35, panel.y + 16, panel.width - 70, 26), active.title, PaperUtil.GreetingStyle(19));
 
         if (posted)
         {
             // Holding the finished letter, the same full way Anna's letter is held and read.
-            Rect viewRect = new Rect(panel.x + 35, panel.y + 25, panel.width - 70, panel.height - 130);
+            Rect viewRect = new Rect(panel.x + 35, panel.y + 50, panel.width - 70, panel.height - 150);
             GUIStyle bodyStyle = PaperUtil.InkStyle(17);
             string fullText = BuildSentence();
             float textHeight = bodyStyle.CalcHeight(new GUIContent(fullText), viewRect.width - 20);
@@ -180,45 +189,48 @@ public class TypewriterInteract : MonoBehaviour
             GUI.Label(new Rect(0, 0, contentRect.width, contentRect.height), fullText, bodyStyle);
             GUI.EndScrollView();
 
-            GUI.Label(new Rect(panel.x + 35, panel.y + panel.height - 90, panel.width - 70, 20), "Posted. It cannot be changed now.", PaperUtil.HintStyle());
+            GUI.Label(new Rect(panel.x + 35, panel.y + panel.height - 90, panel.width - 70, 20), "Finished. Once it is folded away, Yakov will carry it.", PaperUtil.HintStyle());
 
-            if (PaperUtil.FlatButton(new Rect(panel.x + panel.width / 2f - 160, panel.y + panel.height - 55, 150, 36), "Write another"))
+            if (PaperUtil.FlatButton(new Rect(panel.x + panel.width / 2f - 160, panel.y + panel.height - 55, 150, 36), "Start again"))
             {
                 RestartLetter();
             }
-            if (PaperUtil.FlatButton(new Rect(panel.x + panel.width / 2f + 10, panel.y + panel.height - 55, 150, 36), "Fold letter away"))
+            if (PaperUtil.FlatButton(new Rect(panel.x + panel.width / 2f + 10, panel.y + panel.height - 55, 150, 36), "Fold it away"))
             {
                 StopWriting();
             }
         }
         else
         {
-            Rect viewRect = new Rect(panel.x + 35, panel.y + 25, panel.width - 70, 300);
+            Rect viewRect = new Rect(panel.x + 35, panel.y + 50, panel.width - 70, 300);
             GUIStyle draftStyle = PaperUtil.InkStyle(17);
             string draftText = BuildSentence();
             float draftHeight = draftStyle.CalcHeight(new GUIContent(draftText), viewRect.width - 20);
             Rect contentRect = new Rect(0, 0, viewRect.width - 20, Mathf.Max(viewRect.height, draftHeight + 20));
+            // Keep the line being written in view as the letter grows.
+            scroll.y = Mathf.Max(0f, draftHeight - viewRect.height + 20);
             scroll = GUI.BeginScrollView(viewRect, scroll, contentRect);
             GUI.Label(new Rect(0, 0, contentRect.width, contentRect.height), draftText, draftStyle);
             GUI.EndScrollView();
 
-            float belowY = panel.y + 335;
-            GUI.Label(new Rect(panel.x + 35, belowY, panel.width - 70, 20), "Choose a word:", PaperUtil.HintStyle());
+            float belowY = panel.y + 370;
+            UIStyle.Rule(new Rect(panel.x + 35, belowY - 8, panel.width - 70, 1));
+            GUI.Label(new Rect(panel.x + 35, belowY, panel.width - 70, 20), "Choose the words:", PaperUtil.HintStyle());
 
-            string[] opts = blankOptions[currentBlank];
+            string[] opts = active.blanks[currentBlank].options;
             float gap = 12f;
             float buttonWidth = (panel.width - 70f - gap * (opts.Length - 1)) / opts.Length;
             for (int i = 0; i < opts.Length; i++)
             {
-                Rect btn = new Rect(panel.x + 35 + i * (buttonWidth + gap), belowY + 25, buttonWidth, 56);
+                Rect btn = new Rect(panel.x + 35 + i * (buttonWidth + gap), belowY + 25, buttonWidth, 96);
                 if (PaperUtil.FlatButton(btn, opts[i]))
                 {
-                    ChooseOption(opts[i]);
+                    ChooseOption(i);
                 }
             }
 
-            GUI.Label(new Rect(panel.x + 35, belowY + 90, panel.width - 70, 20),
-                string.Format("Blank {0} of {1}", currentBlank + 1, blankOptions.Length), PaperUtil.HintStyle());
+            GUI.Label(new Rect(panel.x + 35, belowY + 132, panel.width - 70, 20),
+                string.Format("{0} of {1}", currentBlank + 1, active.blanks.Length), PaperUtil.HintStyle());
         }
     }
 }
