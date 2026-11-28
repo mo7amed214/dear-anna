@@ -166,6 +166,19 @@ public static class ChapterSceneBuilder
         director.chapter = chapter;
         director.epigraphSource = "Leo Tolstoy, Anna Karenina";
 
+        // Rendering polish shared by every chapter.
+        var camData = Find("PlayerCamera").GetComponent<UniversalAdditionalCameraData>();
+        camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        camData.antialiasingQuality = AntialiasingQuality.High;
+        var dreamFx = new GameObject("DreamLens");
+        dreamFx.transform.SetParent(rig.transform, false);
+        var vol = dreamFx.AddComponent<Volume>();
+        vol.isGlobal = true; vol.priority = 5f; vol.weight = 0f;
+        vol.sharedProfile = A<VolumeProfile>("Assets/Settings/Vol_Dream.asset");
+        dreamFx.AddComponent<DreamPostFX>();
+        var bulb = chandLight;
+        if (bulb != null) { bulb.shadows = LightShadows.Soft; bulb.shadowStrength = 0.85f; }
+
         EditorSceneManager.SaveScene(scene, path, true);
         Debug.Log("[ChapterSceneBuilder] Saved " + path);
     }
@@ -390,8 +403,17 @@ public static class ChapterSceneBuilder
         d.nikolaiRoomSpawn = room.transform.Find("Spawn");
         d.nikolaiNote = room.GetComponentInChildren<ReadableNote>(true);
         d.nikolaiNote.letter = Letter("Note_Nikolai");
-        d.nikolaiNote.requiredFlags = new[] { "inNikolaiRoom" };
+        d.nikolaiNote.requiredFlags = new[] { "inNikolaiRoom", "facedTruth" };
         d.nikolaiNote.prompt = "Press E to read Kolya's note";
+        var papers = d.nikolaiNote.gameObject.AddComponent<NarrativeTrigger>();
+        papers.mode = NarrativeTrigger.Mode.Interact; papers.prompt = "Press E -- Kolya's papers";
+        papers.requiredFlags = new[] { "inNikolaiRoom", "deniedTruth" }; papers.thought = Dlg("C3_KolyasPapers");
+        papers.interactDistance = 2.2f; papers.gazeRadius = 0.12f;
+        d.stains = room.GetComponentsInChildren<CleanableStain>(true);
+        d.derangedArrival = Dlg("C3_DerangedArrival"); d.derangedDone = Dlg("C3_DerangedDone");
+        d.endingDeranged = "Stanislav kept his brother's room clean all that winter, and wrote to him every Sunday.\n\n" +
+                           "Yakov carried the letters as far as his coat pocket, and no further.\n\n" +
+                           "Anna's last letter came in March. He put it with the others, to answer when he was better.";
     }
 
     const string PH = "Assets/ExternalModels/PolyHavenNikolai/";
@@ -438,9 +460,13 @@ public static class ChapterSceneBuilder
         var bedSrc = A<GameObject>("Assets/ExternalModels/RealBedNew_1/RealBedNew.prefab");
         var bed = (GameObject)PrefabUtility.InstantiatePrefab(bedSrc, root.transform);
         bed.name = "KolyasBed";
-        bed.transform.localScale = bedSrc.transform.localScale * 1.6f;
+        // Headboard to the north wall (the model's headboard is at its -Z end), and the
+        // proportions of a real narrow bed: the source model is short and wide.
+        bed.transform.rotation = Quaternion.Euler(0f, 180f, 0f) * bedSrc.transform.rotation;
+        ScaleToWorldSize(bed, new Vector3(1.0f, 0.95f, 2.05f));
         bed.transform.position = O + new Vector3(-1.6f, 0f, 1.0f);
         SitOnFloorAgainst(bed, O + new Vector3(-2.4f, 0f, 0f), Vector3.left);
+        bed.transform.position += Vector3.forward * (O.z + 2.35f - Bounds(bed).max.z);   // into the corner
         var cabinet = PlaceModel(root.transform, PH + "vintage_cabinet_01/vintage_cabinet_01_1k.fbx", "Cabinet", O + new Vector3(1.0f, 0f, 2.1f), new Vector3(0f, 180f, 0f), 1f, false);
         SitOnFloorAgainst(cabinet, O + new Vector3(0f, 0f, 2.4f), Vector3.forward);
         var table = PlaceModel(root.transform, PH + "painted_wooden_table/painted_wooden_table_1k.fbx", "Table", O + new Vector3(1.55f, 0f, -0.5f), new Vector3(0f, 90f, 0f), 1f, false);
@@ -456,7 +482,7 @@ public static class ChapterSceneBuilder
         lampLight.transform.SetParent(root.transform, false);
         lampLight.transform.position = Bounds(lamp).center + Vector3.up * 0.12f;
         lampLight.type = LightType.Point; lampLight.range = 5.5f; lampLight.intensity = 2.2f;
-        lampLight.color = new Color(1f, 0.82f, 0.6f); lampLight.shadows = LightShadows.Soft;
+        lampLight.color = new Color(0.98f, 0.95f, 0.9f); lampLight.shadows = LightShadows.Soft;   // near-white: the ColorKeep layer would show any tint
         var fill = new GameObject("NightFill").AddComponent<Light>();
         fill.transform.SetParent(root.transform, false);
         fill.transform.position = O + new Vector3(-1.5f, 2.4f, -1.8f);
@@ -488,12 +514,13 @@ public static class ChapterSceneBuilder
             foreach (var c in body.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
         }
 
-        BloodDecal(root.transform, "BloodPool", "Assets/Textures/Nikolai/BloodPool.png", headAt + new Vector3(0.85f, 0.004f, -0.3f), Quaternion.Euler(90f, 120f, 0f), new Vector2(2.8f, 1.4f));
-        BloodDecal(root.transform, "BloodUnderBed", "Assets/Textures/Nikolai/BloodPool.png", new Vector3(bedB.max.x - 0.1f, FloorTop + 0.005f, bedB.center.z + 0.5f), Quaternion.Euler(90f, 200f, 0f), new Vector2(1.2f, 0.6f));
-        BloodDecal(root.transform, "BloodDrops", "Assets/Textures/Nikolai/BloodDrops.png", headAt + new Vector3(0.95f, 0.006f, 0.6f), Quaternion.Euler(90f, 30f, 0f), new Vector2(1.3f, 1.3f));
-        BloodDecal(root.transform, "BloodDrops2", "Assets/Textures/Nikolai/BloodDrops.png", headAt + new Vector3(1.7f, 0.006f, -1.0f), Quaternion.Euler(90f, 160f, 0f), new Vector2(1.0f, 1.0f));
-        BloodDecal(root.transform, "BloodOnWall", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.006f, FloorTop + 1.3f, bedB.center.z - 0.1f), Quaternion.Euler(0f, -90f, 0f), new Vector2(1.7f, 1.7f));
-        BloodDecal(root.transform, "BloodOnWall2", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.007f, FloorTop + 0.95f, bedB.center.z + 0.6f), Quaternion.Euler(0f, -90f, 25f), new Vector2(0.9f, 0.9f));
+        var floorThought = Dlg("C3_CleanFloor"); var wallThought = Dlg("C3_CleanWall"); var bedThought = Dlg("C3_CleanBed"); var dropThought = Dlg("C3_CleanDrops");
+        Stain(BloodDecal(root.transform, "BloodPool", "Assets/Textures/Nikolai/BloodPool.png", headAt + new Vector3(0.85f, 0.004f, -0.3f), Quaternion.Euler(90f, 120f, 0f), new Vector2(2.8f, 1.4f)), "Hold E to scrub the floor", 4, floorThought);
+        Stain(BloodDecal(root.transform, "BloodUnderBed", "Assets/Textures/Nikolai/BloodPool.png", new Vector3(bedB.max.x - 0.1f, FloorTop + 0.005f, bedB.center.z + 0.5f), Quaternion.Euler(90f, 200f, 0f), new Vector2(1.2f, 0.6f)), "Hold E to scrub under the bed", 2, bedThought);
+        Stain(BloodDecal(root.transform, "BloodDrops", "Assets/Textures/Nikolai/BloodDrops.png", headAt + new Vector3(0.95f, 0.006f, 0.6f), Quaternion.Euler(90f, 30f, 0f), new Vector2(1.3f, 1.3f)), "Hold E to scrub the floor", 2, null);
+        Stain(BloodDecal(root.transform, "BloodDrops2", "Assets/Textures/Nikolai/BloodDrops.png", headAt + new Vector3(1.7f, 0.006f, -1.0f), Quaternion.Euler(90f, 160f, 0f), new Vector2(1.0f, 1.0f)), "Hold E to scrub the floor", 2, dropThought);
+        Stain(BloodDecal(root.transform, "BloodOnWall", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.006f, FloorTop + 1.3f, bedB.center.z - 0.1f), Quaternion.Euler(0f, -90f, 0f), new Vector2(1.7f, 1.7f)), "Hold E to scrub the wallpaper", 3, wallThought);
+        Stain(BloodDecal(root.transform, "BloodOnWall2", "Assets/Textures/Nikolai/BloodSpatter.png", new Vector3(westWall + 0.007f, FloorTop + 0.95f, bedB.center.z + 0.6f), Quaternion.Euler(0f, -90f, 25f), new Vector2(0.9f, 0.9f)), "Hold E to scrub the wallpaper", 2, null);
 
         var floorPistol = PlaceModel(root.transform, PH + "service_pistol/service_pistol_1k.fbx", "Revolver", headAt + new Vector3(0.75f, 0.05f, 0.5f), new Vector3(0f, 140f, 90f), 1f, true);
         DropOnto(floorPistol, FloorTop);
@@ -531,6 +558,22 @@ public static class ChapterSceneBuilder
     }
 
     static void AlignCenter(GameObject go, Vector3 target) => go.transform.position += target - Bounds(go).center;
+
+    // Non-uniform scale expressed in world axes, whatever the model's root rotation is.
+    static void ScaleToWorldSize(GameObject go, Vector3 worldSize)
+    {
+        var b = Bounds(go);
+        Vector3 ratio = new Vector3(worldSize.x / b.size.x, worldSize.y / b.size.y, worldSize.z / b.size.z);
+        Vector3 s = go.transform.localScale;
+        for (int i = 0; i < 3; i++)
+        {
+            Vector3 axis = go.transform.rotation * (i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward);
+            Vector3 a = new Vector3(Mathf.Abs(axis.x), Mathf.Abs(axis.y), Mathf.Abs(axis.z));
+            float r = a.x >= a.y && a.x >= a.z ? ratio.x : a.y >= a.z ? ratio.y : ratio.z;
+            s[i] *= r;
+        }
+        go.transform.localScale = s;
+    }
 
     // Puts a model on the floor (y = 0 at the room's origin) with its back against a wall.
     static void SitOnFloorAgainst(GameObject go, Vector3 wallPoint, Vector3 wallDir)
@@ -588,7 +631,7 @@ public static class ChapterSceneBuilder
 
     const float BodyYaw = 90f;   // turns the model so it lies out from the bed into the room
 
-    static void BloodDecal(Transform parent, string name, string tex, Vector3 pos, Quaternion rot, Vector2 size)
+    static GameObject BloodDecal(Transform parent, string name, string tex, Vector3 pos, Quaternion rot, Vector2 size)
     {
         var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
         q.name = name; q.layer = 8;   // ColorKeep: the only colour in the room
@@ -599,6 +642,16 @@ public static class ChapterSceneBuilder
         var r = q.GetComponent<Renderer>();
         r.sharedMaterial = BloodMaterial(tex);
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return q;
+    }
+
+    // In the ending where he denies everything, every stain can be scrubbed away.
+    static void Stain(GameObject decal, string prompt, int scrubs, DialogueData thought)
+    {
+        var c = decal.AddComponent<CleanableStain>();
+        c.requiredFlags = new[] { "inNikolaiRoom", "deniedTruth" };
+        c.prompt = prompt; c.scrubsNeeded = scrubs; c.thoughtWhenClean = thought;
+        var bc = decal.AddComponent<BoxCollider>(); bc.size = new Vector3(1f, 1f, 0.04f);
     }
 
     // The body keeps its own textures, drained of every colour except red (prepared as
@@ -618,8 +671,24 @@ public static class ChapterSceneBuilder
                 var m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
                 if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, matPath); }
                 string tex = redKeep.FirstOrDefault(p => p.ToLower().Contains("diff") || p.ToLower().Contains("base") || p.ToLower().Contains("col")) ?? redKeep.FirstOrDefault();
-                if (tex != null) m.SetTexture("_BaseMap", A<Texture2D>(tex));
-                m.SetFloat("_Smoothness", 0.25f);
+                if (tex != null)
+                {
+                    var ti = (TextureImporter)AssetImporter.GetAtPath(tex);
+                    if (ti != null && !ti.alphaIsTransparency) { ti.alphaIsTransparency = true; ti.SaveAndReimport(); }
+                    m.SetTexture("_BaseMap", A<Texture2D>(tex));
+                }
+                // Torn cloth: cut out by the alpha channel, seen from both sides.
+                m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.45f); m.EnableKeyword("_ALPHATEST_ON");
+                m.SetFloat("_Cull", 0f);
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+                const string nrm = "Assets/ExternalModels/Nikolai/Textures/09_FallenVictim_Normal.exr";
+                var ni = (TextureImporter)AssetImporter.GetAtPath(nrm);
+                if (ni != null)
+                {
+                    if (ni.textureType != TextureImporterType.NormalMap) { ni.textureType = TextureImporterType.NormalMap; ni.SaveAndReimport(); }
+                    m.SetTexture("_BumpMap", A<Texture2D>(nrm)); m.EnableKeyword("_NORMALMAP");
+                }
+                m.SetFloat("_Smoothness", 0.22f);
                 EditorUtility.SetDirty(m);
                 mats[i] = m;
             }

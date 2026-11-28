@@ -95,8 +95,14 @@ MonoBehaviour:
     requires:
     - yakovNote2Read
     until:
+    - book4Written
+    text: Write down what Yakov told you, and what you believe.
+  - chapter: 2
+    requires:
+    - book4Written
+    until:
     - ch2_complete
-    text: Sleep. Open the safe.
+    text: Sleep.
   - chapter: 3
     requires:
     - ch3_started
@@ -112,9 +118,17 @@ MonoBehaviour:
   - chapter: 3
     requires:
     - inNikolaiRoom
+    - facedTruth
     until:
     - nikolaiNoteRead
     text: Read Kolya's note.
+  - chapter: 3
+    requires:
+    - inNikolaiRoom
+    - deniedTruth
+    until:
+    - roomTidied
+    text: Tidy Kolya's room.
   - chapter: 3
     requires:
     - wokeAtDawn

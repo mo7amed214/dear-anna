@@ -21,9 +21,11 @@ MonoBehaviour:
   - options:
     - They kept him awake nine days for my name. I would have given them his on the third.
     - They broke him the way they broke me, only he had nobody to write to.
+    optionFlags: []
   - options:
     - I found him in October. I have been finding him every night since.
     - I forgot him so that I could keep living. That is what the dreams were for.
+    optionFlags: []
   closing: I will not forget him again.
   flagOnWritten: book5Written
   spineColor: 4

@@ -21,9 +21,11 @@ MonoBehaviour:
   - options:
     - Katya laughed at my story until she had the hiccups.
     - Olya has decided I look like a bear. Anna has not corrected her.
+    optionFlags: []
   - options:
     - Yakov says they searched the train at Tver again.
     - I keep her letter under my pillow, like a schoolboy.
+    optionFlags: []
   closing: Yakov kept my letter to Kolya. I will ask him why. Tomorrow.
   flagOnWritten: book3Written
   spineColor: 2

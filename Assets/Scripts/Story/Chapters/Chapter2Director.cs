@@ -32,7 +32,9 @@ public class Chapter2Director : ChapterDirector
 
     private bool sleeping;
 
-    public override bool CanSleep => !sleeping && Story.HasFlag("yakovNote2Read") && !Story.HasFlag("ch2_complete");
+    // He must first write down what Yakov told him -- and, in writing it, decide whether he
+    // believes it (facedTruth / deniedTruth, set by the book).
+    public override bool CanSleep => !sleeping && Story.HasFlag("book4Written") && !Story.HasFlag("ch2_complete");
 
     protected override IEnumerator Run()
     {
@@ -103,8 +105,10 @@ public class Chapter2Director : ChapterDirector
         Story.SetFlag("ch2_complete");
         string recap = "In the dream, his father's safe would not open, and the walls told him to wake.\n\n" +
                        "Yakov's note said what Stanislav had not let himself remember: that he was the one who found Nikolai.\n\n" +
-                       (Story.HasFlag("choseHome") ? "Anna was waiting for him in Moscow. " : "In Moscow, Anna was waiting for a man who would not stop fighting. ") +
-                       "He lay down to open the safe.";
+                       (Story.HasFlag("deniedTruth")
+                           ? "He wrote in his book that Yakov was wrong. Kolya was on Vasilievsky, and busy. "
+                           : "He wrote in his book that Yakov was right, and that he would open the safe. ") +
+                       "He lay down to dream.";
         SceneLoader.TryLoadChapter(3, recap);
     }
 }

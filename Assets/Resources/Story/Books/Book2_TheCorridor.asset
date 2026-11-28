@@ -21,15 +21,19 @@ MonoBehaviour:
   - options:
     - A corridor with the paper peeling off its walls, and red on everything.
     - A hallway I have never seen, and I knew every inch of it.
+    optionFlags: []
   - options:
     - 'Every door had the same words painted on it: DON''T OPEN.'
     - The words on the doors were in a hand I almost recognised. DON'T OPEN.
+    optionFlags: []
   - options:
     - I opened the last one anyway.
     - I told myself not to, and my hand opened it.
+    optionFlags: []
   - options:
     - Someone was waiting in the dark with a gun, and it went off.
     - There was a gun in the dark. I don't think it was meant for me. I think I was only in the way.
+    optionFlags: []
   closing: I have heard that shot before. I can't think where.
   flagOnWritten: book2Written
   spineColor: 1

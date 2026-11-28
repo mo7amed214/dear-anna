@@ -24,8 +24,11 @@ public class BookWriter : MonoBehaviour
     {
         var story = StoryStateManager.Instance;
         if (story == null || notes == null) return null;
-        foreach (var n in notes)
+        // Newest first: the note the story has just reached is the one he wants to write,
+        // even if an earlier, optional one was left unwritten.
+        for (int i = notes.Length - 1; i >= 0; i--)
         {
+            var n = notes[i];
             if (n == null) continue;
             if (story.HasFlag(n.flagOnWritten)) continue;
             if (story.HasAll(n.requiredFlags)) return n;
@@ -78,6 +81,14 @@ public class BookWriter : MonoBehaviour
         if (bind)
         {
             var story = StoryStateManager.Instance;
+            // What he commits to paper is what he decides to believe: a line can set a flag.
+            for (int i = 0; i < active.lines.Length; i++)
+            {
+                var l = active.lines[i];
+                if (l.optionFlags == null) continue;
+                int idx = System.Array.IndexOf(l.options, chosen[i]);
+                if (idx >= 0 && idx < l.optionFlags.Length) story.SetFlag(l.optionFlags[idx]);
+            }
             story.AddBook(active.id, active.title, active.Compose(chosen), active.spineColor);
             story.ChangeComposure(active.composureDelta);
             story.AddJournal("Thoughts", "My book: " + active.title, active.Compose(chosen), false);

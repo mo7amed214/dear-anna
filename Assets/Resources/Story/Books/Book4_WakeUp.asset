@@ -13,18 +13,22 @@ MonoBehaviour:
   m_Name: Book4_WakeUp
   m_EditorClassIdentifier: Assembly-CSharp::BookNoteData
   id: Book4_WakeUp
-  title: IV. Wake Up
+  title: IV. What Yakov Said
   requiredFlags:
-  - wokeFromPalace
-  opening: Something in me is trying to wake me.
+  - yakovNote2Read
+  opening: Yakov says I was the one who found him.
   lines:
   - options:
     - "The walls said it in Mother's language, not in Anna's: \u043F\u0440\u043E\u0441\u044B\u043F\u0430\u0439\u0441\u044F."
     - It was written in red, the way the doors in the corridor were.
+    optionFlags: []
   - options:
-    - Father's safe. I have known the combination all my life.
-    - Whatever is in that safe, I put it there myself.
-  closing: Yakov is coming on Sunday. I would like to be awake for it.
+    - Yakov is right. Whatever is in that safe, I put it there myself, and I am going to open it.
+    - Yakov is wrong. Kolya is on Vasilievsky, and he is busy, and that is all there is to it.
+    optionFlags:
+    - facedTruth
+    - deniedTruth
+  closing: Tonight I will sleep, and the safe will be there.
   flagOnWritten: book4Written
   spineColor: 3
   composureDelta: 6

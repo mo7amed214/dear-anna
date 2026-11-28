@@ -266,7 +266,7 @@ public class StoryStateManager : MonoBehaviour
         if (chapter >= 3)
         {
             foreach (var f in new[] { "ch2_started", "enteredPalace", "safeTried", "wakeUpSeen", "reachedDoor",
-                                      "wokeFromPalace", "yakovNote2Read", "ch2_complete" })
+                                      "wokeFromPalace", "yakovNote2Read", "book4Written", "facedTruth", "ch2_complete" })
                 flags.Add(f);
             AddDefaultLetter("Letters/Note2_Yakov");
             items.Add("yakov_note_2");

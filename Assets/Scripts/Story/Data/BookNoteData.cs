@@ -5,6 +5,7 @@ using UnityEngine;
 public class BookLine
 {
     public string[] options;          // the player picks one sentence for this line
+    public string[] optionFlags;      // optional: a story flag per option, set when the book is bound
 }
 
 // One of the little books Stanislav writes alongside his letters -- his own story, a

@@ -19,7 +19,7 @@ MonoBehaviour:
     sfx: 
     holdSeconds: 0
   - speaker: Stanislav
-    text: The writing is still on the walls. It has dried.
+    text: The hall is darker than before. The lamps have been turned down for me.
     voice: {fileID: 0}
     sfx: 
     holdSeconds: 0

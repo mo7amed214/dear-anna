@@ -44,6 +44,14 @@ public class Chapter3Director : ChapterDirector
     [TextArea(3, 8)] public string endingHome;
     [TextArea(3, 8)] public string endingFight;
 
+    [Header("If he gave in to the sickness (deniedTruth)")]
+    // He does not see his brother. He sees an untidy room, and tidies it; the player sees
+    // the body the whole time. The third ending.
+    public DialogueData derangedArrival;
+    public DialogueData derangedDone;
+    public CleanableStain[] stains;
+    [TextArea(3, 8)] public string endingDeranged;
+
     protected override IEnumerator Run()
     {
         if (bedroomDoor != null) bedroomDoor.ResetClosed();
@@ -70,6 +78,8 @@ public class Chapter3Director : ChapterDirector
         DialogueManager.Play(openingThought);
 
         // The note is read in Nikolai's room; then he remembers, and wakes.
+        yield return WaitForFlag("inNikolaiRoom");
+        if (Story.HasFlag("deniedTruth")) { yield return Deranged(); yield break; }
         yield return WaitForFlag("nikolaiNoteRead");
         yield return WaitForQuiet(0.4f);
         PlayerControl.Lock(this);
@@ -161,7 +171,35 @@ public class Chapter3Director : ChapterDirector
         yield return ScreenFader.Fade(1f, 0f, 3.5f);
         HideHUD = false;
         PlayerControl.Unlock(this);
-        DialogueManager.Play(arrivalThought);
+        DialogueManager.Play(Story.HasFlag("deniedTruth") ? derangedArrival : arrivalThought);
+    }
+
+    // The ending where the sickness wins: he scrubs his brother's blood from the boards,
+    // calmly, and never once looks at him.
+    IEnumerator Deranged()
+    {
+        while (true)
+        {
+            bool allClean = true;
+            if (stains != null) foreach (var s in stains) if (s != null && !s.IsClean) allClean = false;
+            if (allClean) break;
+            yield return null;
+        }
+        Story.SetFlag("roomTidied");
+        yield return WaitForQuiet(0.8f);
+        PlayerControl.Lock(this);
+        yield return Thought(derangedDone);
+        HideHUD = true;
+        Story.SetFlag("ch3_complete");
+        Story.SetFlag("gameComplete");
+        Story.SetFlag("endingDeranged");
+        yield return ScreenFader.FadeTo(1f, 3f);
+        AudioManager.StopAllAmbience(2f);
+        yield return TextCard(endingDeranged, null, 10f);
+        yield return TextCard("For Nikolai Fedorovich.\n\nAnd for everyone the state taught to live in one room.", null, 6f);
+        yield return EndCard();
+        PlayerPrefs.SetInt("DearAnna_Completed", 1);
+        SceneLoader.LoadMainMenu();
     }
 
     IEnumerator Ending()

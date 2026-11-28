@@ -18,7 +18,7 @@ public static class StoryAssetImporter
     [Serializable] class JLetter { public string id, title, body, scan, flagOnRead, itemId, thought; public bool handwritten = true; public float composure; public JSeed[] journal; }
     [Serializable] class JBlank { public string[] options; public string[] flags; }
     [Serializable] class JReply { public string id, title, prompt, flag, thought; public string[] required; public string[] segments; public JBlank[] blanks; public float composure; }
-    [Serializable] class JBookLine { public string[] options; }
+    [Serializable] class JBookLine { public string[] options; public string[] flags; }
     [Serializable] class JBook { public string id, title, flag, opening, closing; public string[] required; public JBookLine[] lines; public int spine; }
     [Serializable] class JItem { public string id, name, description, icon; }
     [Serializable] class JObjective { public int chapter; public string[] requires; public string[] until; public string text; }
@@ -82,7 +82,7 @@ public static class StoryAssetImporter
             var a = Get<BookNoteData>(Root + "/Books/" + b.id + ".asset");
             a.id = b.id; a.title = b.title; a.requiredFlags = b.required; a.flagOnWritten = b.flag;
             a.opening = b.opening; a.closing = b.closing; a.spineColor = b.spine;
-            a.lines = Array.ConvertAll(b.lines, x => new BookLine { options = x.options });
+            a.lines = Array.ConvertAll(b.lines, x => new BookLine { options = x.options, optionFlags = x.flags != null && x.flags.Length == x.options.Length ? x.flags : null });
             EditorUtility.SetDirty(a);
         }
 
