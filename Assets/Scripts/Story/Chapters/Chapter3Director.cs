@@ -23,7 +23,7 @@ public class Chapter3Director : ChapterDirector
     public GameObject[] dreamOnly;
 
     [Header("The safe")]
-    public DreamEscapeSequence writing;          // re-used only to dry the red word on the walls
+    public DreamEscapeSequence writing;          // only used to make sure no red writing is left over
     public NarrativeTrigger safeTrigger;
     public Transform safeDoor;                   // the safe model's door, swung about its hinge edge
     public float safeDoorAngle = 105f;
@@ -58,7 +58,6 @@ public class Chapter3Director : ChapterDirector
         SetDreamOnly(true);
         if (chandelierFlicker != null) chandelierFlicker.enabled = true;
         if (chandelierSway != null) chandelierSway.Swing(12f);
-        if (writing != null) writing.SpawnWritingNow(28);
         AudioManager.SetAmbience("dread", "dream_drone", 0.5f, 4f);
         PlayerControl.Lock(this);
         LieInBed(bedHead, bedYaw);

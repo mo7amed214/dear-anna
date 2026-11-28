@@ -206,38 +206,77 @@ public class DreamEscapeSequence : MonoBehaviour
         decals.Clear();
     }
 
-    // Writes ПРОСЫПАЙСЯ across the walls by casting rays from inside the hall in every
-    // direction and laying the word flat on whatever wall each ray meets.
+    // Writes ПРОСЫПАЙСЯ across the walls.
+    //
+    // The walls' box colliders are only rough blockers -- thicker than the painted surface,
+    // and solid across windows and doorways -- so the word must never be placed against
+    // them. Instead every wall mesh gets a temporary, exact mesh collider on a layer of its
+    // own; rays fired from inside the hall land on the real painted surface, and a decal is
+    // kept only if all four of its corners also land flat on that same surface (so nothing
+    // hangs over a window, a doorway, a corner or a frame). The temporary colliders are
+    // removed again straight after.
+    const int SurfaceLayer = 31;
+
     void SpawnWriting()
     {
-        if (wakeUpMaterial == null || floorsRoot == null) return;
+        if (wakeUpMaterial == null || floorsRoot == null || wallsRoot == null) return;
         Bounds area = new Bounds(floorsRoot.position, Vector3.zero);
         foreach (var c in floorsRoot.GetComponentsInChildren<Collider>()) area.Encapsulate(c.bounds);
 
+        var temp = new List<GameObject>();
+        foreach (var mf in wallsRoot.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null) continue;
+            var go = new GameObject("WallSurface");
+            go.layer = SurfaceLayer;
+            go.transform.SetParent(mf.transform, false);
+            go.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            temp.Add(go);
+        }
+        Physics.SyncTransforms();
+        int mask = 1 << SurfaceLayer;
+
         int placed = 0, attempts = 0;
-        while (placed < decalCount && attempts < decalCount * 12)
+        while (placed < decalCount && attempts < decalCount * 25)
         {
             attempts++;
-            Vector3 origin = new Vector3(UnityEngine.Random.Range(area.min.x, area.max.x), UnityEngine.Random.Range(0.7f, 2.4f), UnityEngine.Random.Range(area.min.z, area.max.z));
-            Vector3 dir = Quaternion.Euler(UnityEngine.Random.Range(-12f, 12f), UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
-            if (!Physics.Raycast(origin, dir, out RaycastHit hit, 7f, ~0, QueryTriggerInteraction.Ignore)) continue;
-            if (wallsRoot != null && !hit.transform.IsChildOf(wallsRoot)) continue;
-            if (Mathf.Abs(hit.normal.y) > 0.3f) continue;
+            Vector3 origin = new Vector3(UnityEngine.Random.Range(area.min.x, area.max.x), UnityEngine.Random.Range(0.8f, 2.3f), UnityEngine.Random.Range(area.min.z, area.max.z));
+            Vector3 dir = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward;
+            if (!Physics.Raycast(origin, dir, out RaycastHit hit, 7f, mask, QueryTriggerInteraction.Ignore)) continue;
+            if (Mathf.Abs(hit.normal.y) > 0.15f || Vector3.Dot(hit.normal, -dir) < 0.35f) continue;   // the inside face, not an edge
 
             float w = UnityEngine.Random.Range(decalWidth.x, decalWidth.y);
+            float h = w / decalAspect;
+            Quaternion rot = Quaternion.LookRotation(-hit.normal, Vector3.up) * Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-10f, 10f));
+            if (!FlatUnder(hit.point, hit.normal, rot, w, h, mask)) continue;
+
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(q.GetComponent<Collider>());
             q.name = "Prosypaisya";
             q.layer = ColorKeepLayer;
             q.transform.SetParent(dreamRoot, true);
-            q.transform.position = hit.point + hit.normal * (0.012f + placed * 0.0004f);
-            q.transform.rotation = Quaternion.LookRotation(-hit.normal, Vector3.up) * Quaternion.Euler(0f, 0f, UnityEngine.Random.Range(-14f, 14f));
-            q.transform.localScale = new Vector3(w, w / decalAspect, 1f);
+            q.transform.position = hit.point + hit.normal * (0.004f + (placed % 6) * 0.0015f);
+            q.transform.rotation = rot;
+            q.transform.localScale = new Vector3(w, h, 1f);
             var r = q.GetComponent<MeshRenderer>();
             r.sharedMaterial = wakeUpMaterial;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             decals.Add(q);
             placed++;
         }
+        foreach (var t in temp) Destroy(t);
+    }
+
+    // All four corners of the word must sit on the same flat stretch of wall.
+    static bool FlatUnder(Vector3 point, Vector3 normal, Quaternion rot, float w, float h, int mask)
+    {
+        Vector3 right = rot * Vector3.right, up = rot * Vector3.up;
+        foreach (var c in new[] { new Vector2(-0.5f, -0.5f), new Vector2(0.5f, -0.5f), new Vector2(-0.5f, 0.5f), new Vector2(0.5f, 0.5f) })
+        {
+            Vector3 corner = point + right * (c.x * w) + up * (c.y * h);
+            if (!Physics.Raycast(corner + normal * 0.15f, -normal, out RaycastHit hc, 0.3f, mask, QueryTriggerInteraction.Ignore)) return false;
+            if (Vector3.Dot(hc.normal, normal) < 0.98f || Mathf.Abs(hc.distance - 0.15f) > 0.02f) return false;
+        }
+        return true;
     }
 }
